@@ -1,6 +1,6 @@
 (() => {
   const NAME = "Eitan Krajewski";
-  const FINAL = { family: "Fraunces", scale: 1 };
+  const FINAL = { family: "WindSong", scale: 1.1, weight: 500 };
   // display faces the letters flicker through while being typed; scale evens out their visual size
   const WILD = [
     { family: "Bungee Shade", scale: 0.78 },

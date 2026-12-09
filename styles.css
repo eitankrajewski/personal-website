@@ -29,10 +29,11 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
   font-variation-settings: "opsz" 144; white-space: nowrap; user-select: none; min-height: 1.15em;
 }
 /* typewriter name: each glyph gets a fixed box (its final width) so the wild fonts flicker in place */
+.tw { letter-spacing: 0; }
 .tw-ch { display: inline-block; text-align: center; white-space: pre; }
 .tw-ch.wild { letter-spacing: 0; }
 .caret {
-  display: inline-block; width: 2px; height: .82em; margin-left: .06em; vertical-align: -.04em; background: var(--ink);
+  display: inline-block; width: 2px; height: .82em; margin-left: .16em; vertical-align: -.04em; background: var(--ink);
   animation: blink 1s steps(1) infinite;
 }
 .typing .caret { animation: none; }
