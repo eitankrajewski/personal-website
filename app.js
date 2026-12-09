@@ -1,120 +1,139 @@
 (() => {
-  const apps = [...document.querySelectorAll(".tb-app")];
+  const nav = document.getElementById("taskbar");
+  const row = document.getElementById("row");
+  const fx = nav.querySelector(".tb-fx");
+  const tint = nav.querySelector(".tb-tint");
   const indicator = document.getElementById("indicator");
-  const tooltip = document.getElementById("tooltip");
-  const ttText = tooltip.querySelector(".tt-text");
+  const apps = [...document.querySelectorAll(".tb-app")];
+  const sides = [...row.children].filter((el) => !el.classList.contains("tb-apps"));
+  const paths = ["shadowPath", "maskPath", "clipPath", "glowPath", "rimPath"].map((id) => document.getElementById(id));
+  const defs = document.querySelector("svg.defs defs");
 
-  // sliding liquid indicator: stretches toward the target, then settles
-  function moveIndicator(btn, animate = true) {
-    const x = btn.offsetLeft;
-    const from = parseFloat(indicator.dataset.x || x);
-    const w = btn.offsetWidth;
-    if (!animate) { indicator.style.transition = "none"; }
-    if (animate && from !== x) {
-      indicator.classList.add("stretch");
-      indicator.style.width = `${w + Math.abs(x - from) * 0.35}px`;
-      indicator.style.transform = `translateX(${Math.min(x, from) + (x > from ? Math.abs(x - from) * 0.65 : 0)}px)`;
-      setTimeout(() => {
-        indicator.classList.remove("stretch");
-        indicator.style.width = `${w}px`;
-        indicator.style.transform = `translateX(${x}px)`;
-      }, 160);
-    } else {
-      indicator.style.width = `${w}px`;
-      indicator.style.transform = `translateX(${x}px)`;
-    }
-    indicator.dataset.x = x;
-    if (!animate) requestAnimationFrame(() => (indicator.style.transition = ""));
+  // ---------- geometry ----------
+  const H0 = 44;   // resting height
+  const H1 = 84;   // open height at the sides
+  const ARCH = 16; // extra rise at the center when open
+  const R = H0 / 2;
+  let W = 0, H = 0;
+
+  function shape(p) {
+    const h = H0 + (H1 - H0) * p, a = ARCH * p, top = H - h;
+    return `M${R},${H} L${W - R},${H} A${R},${R} 0 0 0 ${W},${H - R} L${W},${top + R} ` +
+      `A${R},${R} 0 0 0 ${W - R},${top} Q${W / 2},${top - 2 * a} ${R},${top} ` +
+      `A${R},${R} 0 0 0 0,${top + R} L0,${H - R} A${R},${R} 0 0 0 ${R},${H} Z`;
   }
 
-  apps.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      apps.forEach((b) => b.classList.toggle("active", b === btn));
-      moveIndicator(btn);
+  // ---------- liquid refraction ----------
+  // Displacement map = gradient of a blurred mask of the shape: pixels near the rim
+  // sample the backdrop from further inside, like light bending through thick glass.
+  const KEYS = [0, 0.25, 0.5, 0.75, 1];
+  let filters = [];
+  function buildFilters() {
+    filters.forEach((id) => document.getElementById(id)?.remove());
+    filters = KEYS.map((p, n) => {
+      const c = document.createElement("canvas"); c.width = W; c.height = H;
+      const g = c.getContext("2d");
+      g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+      g.fillStyle = "#fff"; g.fill(new Path2D(shape(p)));
+      const mask = g.getImageData(0, 0, W, H).data;
+      const b = document.createElement("canvas"); b.width = W; b.height = H;
+      const bg = b.getContext("2d");
+      bg.fillStyle = "#000"; bg.fillRect(0, 0, W, H);
+      bg.filter = "blur(7px)"; bg.drawImage(c, 0, 0);
+      const v = bg.getImageData(0, 0, W, H).data;
+      const out = g.createImageData(W, H), o = out.data;
+      const at = (x, y) => v[(Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))) * 4];
+      let max = 1;
+      const gx = new Float32Array(W * H), gy = new Float32Array(W * H);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        if (!mask[i * 4]) continue;
+        gx[i] = at(x + 1, y) - at(x - 1, y); gy[i] = at(x, y + 1) - at(x, y - 1);
+        max = Math.max(max, Math.abs(gx[i]), Math.abs(gy[i]));
+      }
+      for (let i = 0; i < W * H; i++) {
+        o[i * 4] = 128 + (gx[i] / max) * 127; o[i * 4 + 1] = 128 + (gy[i] / max) * 127; o[i * 4 + 2] = 128; o[i * 4 + 3] = 255;
+      }
+      g.putImageData(out, 0, 0);
+      const id = `lg-${n}`;
+      const f = document.createElementNS("http://www.w3.org/2000/svg", "filter");
+      f.id = id;
+      for (const [k, val] of Object.entries({ x: 0, y: 0, width: W, height: H, filterUnits: "userSpaceOnUse", "color-interpolation-filters": "sRGB" })) f.setAttribute(k, val);
+      f.innerHTML = `<feImage href="${c.toDataURL()}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" result="map"/>
+        <feGaussianBlur in="SourceGraphic" stdDeviation="1.5" result="soft"/>
+        <feDisplacementMap in="soft" in2="map" scale="46" xChannelSelector="R" yChannelSelector="G"/>`;
+      defs.appendChild(f);
+      return id;
     });
-    btn.addEventListener("mouseenter", () => {
-      const r = btn.getBoundingClientRect();
-      ttText.textContent = btn.dataset.label;
-      tooltip.style.left = `${r.left + r.width / 2}px`;
-      tooltip.style.top = `${r.top - 46}px`;
-      tooltip.classList.add("show");
-    });
-    btn.addEventListener("mouseleave", () => tooltip.classList.remove("show"));
-  });
+  }
 
-  // dock-style magnification
-  const bar = document.getElementById("apps");
-  bar.addEventListener("mousemove", (e) => {
-    apps.forEach((b) => {
-      const r = b.getBoundingClientRect();
-      const d = Math.abs(e.clientX - (r.left + r.width / 2));
-      const s = 1 + Math.max(0, 1 - d / 110) * 0.28;
-      b.style.transform = `scale(${s}) translateY(${-(s - 1) * 14}px)`;
+  // ---------- render a frame for openness p ----------
+  let p = 0, target = 0, raf = 0, activeFilter = "";
+  function draw() {
+    const d = shape(p);
+    paths.forEach((el) => el.setAttribute("d", d));
+    fx.style.clipPath = tint.style.clipPath = `path('${d}')`;
+    const f = filters[Math.round(p * (KEYS.length - 1))];
+    if (f && f !== activeFilter) {
+      activeFilter = f;
+      fx.style.backdropFilter = fx.style.webkitBackdropFilter = `url(#${f}) saturate(125%) brightness(1.03)`;
+    }
+    nav.style.setProperty("--p", p.toFixed(4));
+    const sideLift = ((H1 - H0) / 2) * p;
+    sides.forEach((el) => el.style.setProperty("--lift", sideLift));
+    apps.forEach((el) => {
+      const cx = el.offsetLeft + el.parentElement.offsetLeft + el.offsetWidth / 2;
+      const u = (cx - W / 2) / (W / 2);
+      const lift = p * (18 + ARCH * (1 - u * u));
+      el.style.setProperty("--lift", lift);
+      if (el.classList.contains("active")) indicator.style.setProperty("--ilift", lift);
     });
-  });
-  bar.addEventListener("mouseleave", () => apps.forEach((b) => (b.style.transform = "")));
+  }
+  function animate() {
+    p += (target - p) * 0.16;
+    if (Math.abs(target - p) < 0.002) p = target;
+    draw();
+    raf = p === target ? 0 : requestAnimationFrame(animate);
+  }
+  function setOpen(open) {
+    target = open ? 1 : 0;
+    nav.classList.toggle("open", open);
+    if (!raf) raf = requestAnimationFrame(animate);
+  }
 
-  // keyboard: arrow keys move between apps
+  let closeT;
+  row.addEventListener("mouseenter", () => { clearTimeout(closeT); setOpen(true); });
+  nav.addEventListener("mouseenter", () => clearTimeout(closeT));
+  nav.addEventListener("mouseleave", () => { closeT = setTimeout(() => setOpen(false), 140); });
+  nav.addEventListener("focusin", () => setOpen(true));
+  nav.addEventListener("focusout", (e) => { if (!nav.contains(e.relatedTarget)) setOpen(false); });
+
+  // ---------- tabs ----------
+  function select(btn) {
+    apps.forEach((b) => b.classList.toggle("active", b === btn));
+    indicator.style.left = `${btn.offsetLeft + 2}px`;
+    draw();
+  }
+  apps.forEach((b) => b.addEventListener("click", () => select(b)));
   document.addEventListener("keydown", (e) => {
+    if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
     const i = apps.findIndex((b) => b.classList.contains("active"));
-    if (e.key === "ArrowRight") apps[(i + 1) % apps.length].click();
-    if (e.key === "ArrowLeft") apps[(i - 1 + apps.length) % apps.length].click();
+    const next = apps[(i + (e.key === "ArrowRight" ? 1 : -1) + apps.length) % apps.length];
+    select(next); next.focus();
   });
 
   const clock = document.getElementById("clock");
   const tick = () => (clock.textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
   tick(); setInterval(tick, 10_000);
 
-  // ---------- liquid glass refraction ----------
-  // Builds a displacement map shaped like the element (rounded rect) so the
-  // backdrop bends along the rim like a thick glass lens.
-  const defs = document.querySelector("svg.defs");
-  const NS = "http://www.w3.org/2000/svg";
-  let fid = 0;
-  function liquify(fx, { bezel = 0.42, strength = 80 } = {}) {
-    const host = fx.parentElement;
-    const w = Math.round(host.offsetWidth), h = Math.round(host.offsetHeight);
-    if (!w || !h) return;
-    const r = Math.min(parseFloat(getComputedStyle(host).borderRadius) || 0, h / 2, w / 2);
-    const band = Math.max(6, Math.min(w, h) * bezel);
-    const c = document.createElement("canvas"); c.width = w; c.height = h;
-    const ctx = c.getContext("2d"), img = ctx.createImageData(w, h), d = img.data;
-    const hx = w / 2 - r, hy = h / 2 - r;
-    const sdf = (x, y) => {
-      const qx = Math.abs(x - w / 2) - hx, qy = Math.abs(y - h / 2) - hy;
-      return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
-    };
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const px = x + 0.5, py = y + 0.5, dist = -sdf(px, py);
-      let dx = 0, dy = 0;
-      if (dist > 0 && dist < band) {
-        const nx = sdf(px + 1, py) - sdf(px - 1, py), ny = sdf(px, py + 1) - sdf(px, py - 1);
-        const len = Math.hypot(nx, ny) || 1;
-        const t = 1 - dist / band, mag = t * t * (3 - 2 * t); // smoothstep falloff toward the center
-        dx = (-nx / len) * mag; dy = (-ny / len) * mag;
-      }
-      const i = (y * w + x) * 4;
-      d[i] = 128 + dx * 127; d[i + 1] = 128 + dy * 127; d[i + 2] = 128; d[i + 3] = 255;
-    }
-    ctx.putImageData(img, 0, 0);
-    const id = fx.dataset.fid || `lg-${fid++}`; fx.dataset.fid = id;
-    defs.querySelector(`#${id}`)?.remove();
-    const f = document.createElementNS(NS, "filter");
-    f.setAttribute("id", id); f.setAttribute("x", "0"); f.setAttribute("y", "0");
-    f.setAttribute("width", w); f.setAttribute("height", h); f.setAttribute("filterUnits", "userSpaceOnUse");
-    f.setAttribute("color-interpolation-filters", "sRGB");
-    f.innerHTML = `
-      <feImage href="${c.toDataURL()}" x="0" y="0" width="${w}" height="${h}" result="map" preserveAspectRatio="none"/>
-      <feGaussianBlur in="SourceGraphic" stdDeviation="1.2" result="blur"/>
-      <feDisplacementMap in="blur" in2="map" scale="${strength}" xChannelSelector="R" yChannelSelector="G"/>`;
-    defs.appendChild(f);
-    fx.style.backdropFilter = `url(#${id}) saturate(130%) brightness(1.04)`;
+  function layout() {
+    W = Math.ceil(row.offsetWidth); H = nav.offsetHeight;
+    nav.style.width = `${W}px`;
+    indicator.style.transition = "none";
+    indicator.style.left = `${document.querySelector(".tb-app.active").offsetLeft + 2}px`;
+    requestAnimationFrame(() => (indicator.style.transition = ""));
+    buildFilters(); activeFilter = ""; draw();
   }
-  const taskbarFx = document.querySelector(".taskbar > .glass-fx");
-  const ttFx = tooltip.querySelector(".glass-fx");
-  apps.forEach((b) => b.addEventListener("mouseenter", () => requestAnimationFrame(() => liquify(ttFx, { bezel: 0.5, strength: 18 }))));
-
-  const layout = () => { moveIndicator(document.querySelector(".tb-app.active"), false); liquify(taskbarFx); };
-  addEventListener("load", layout);
+  document.fonts.ready.then(layout);
   addEventListener("resize", layout);
 })();
