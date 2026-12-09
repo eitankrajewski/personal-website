@@ -71,19 +71,37 @@
     }
   }
 
-  function swapTitle() { title.classList.remove("swap"); title.offsetWidth; title.classList.add("swap"); }
+  const TABS = ["Home", "About", "Experience", "Projects", "Resume", "Contact"];
+  const stage = title.parentElement, body = document.getElementById("secBody");
+  const navLinks = [...document.querySelectorAll(".quicknav a, a.mark")];
+  function swap(el) { el.classList.remove("swap"); el.offsetWidth; el.classList.add("swap"); }
   function show(name) {
     title.setAttribute("aria-label", name === "Home" ? NAME : name);
+    document.title = name === "Home" ? NAME : `${name} · ${NAME}`;
+    stage.classList.toggle("home", name === "Home");
+    navLinks.forEach((a) => a.toggleAttribute("aria-current", a.dataset.tab === name));
     const id = ++run;
     title.classList.remove("typing");
     if (name === "Home") typewriter(id);
-    else { title.textContent = name; swapTitle(); }
+    else { title.textContent = name; swap(title); }
+    body.innerHTML = SECTIONS[name] || "";
+    swap(body);
+    scrollTo(0, 0);
   }
+
+  // each tab has its own address (#about, ...) so back, bookmarks and sharing work
+  const fromHash = () => TABS.find((t) => t.toLowerCase() === location.hash.slice(1).toLowerCase()) || "Home";
   let current = "";
-  addEventListener("tabchange", (e) => {
-    if (e.detail.name === current) return;
-    current = e.detail.name;
-    show(current);
-  });
-  if (!current) { current = "Home"; show("Home"); }
+  function route(name, push = true) {
+    if (name === current) return;
+    current = name;
+    if (push) history.pushState(null, "", name === "Home" ? location.pathname + location.search : `#${name.toLowerCase()}`);
+    show(name);
+  }
+  addEventListener("tabchange", (e) => route(e.detail.name));
+  addEventListener("popstate", () => route(fromHash(), false));
+  addEventListener("hashchange", () => route(fromHash(), false));
+  navLinks.forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); route(a.dataset.tab); }));
+  route(fromHash(), false);
+  addEventListener("scroll", () => document.body.classList.toggle("scrolled", scrollY > 8), { passive: true });
 })();
