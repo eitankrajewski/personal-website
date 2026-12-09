@@ -48,23 +48,25 @@
   </nav>
 
   <div class="pie" id="pie" aria-hidden="true">
-    <svg class="pie-shadow">
-      <mask id="pieOutside" maskUnits="userSpaceOnUse" x="-200" y="-200" width="700" height="700">
-        <rect x="-200" y="-200" width="700" height="700" fill="#fff" /><path data-ring fill="#000" fill-rule="evenodd" />
-      </mask>
-      <g mask="url(#pieOutside)"><path data-ring class="shadow" fill-rule="evenodd" filter="url(#tbShadow)" /></g>
-    </svg>
-    <span class="pie-fx"></span>
-    <span class="pie-tint"></span>
-    <svg class="pie-rim">
-      <clipPath id="pieClip"><path data-ring clip-rule="evenodd" /></clipPath>
-      <path data-ring class="glow" clip-path="url(#pieClip)" filter="url(#tbGlow)" />
-      <g id="pieDividers"></g>
-      <g id="pieLensG"><path id="pieLens" class="lens" /></g>
-      <path data-ring class="rim" />
-    </svg>
-    <div id="pieItems"></div>
-    <div class="pie-hub" id="pieHub"><span id="pieHubLabel">EK</span></div>
+    <div class="pie-tilt" id="pieTilt">
+      <svg class="pie-shadow">
+        <mask id="pieOutside" maskUnits="userSpaceOnUse" x="-200" y="-200" width="700" height="700">
+          <rect x="-200" y="-200" width="700" height="700" fill="#fff" /><path data-ring fill="#000" fill-rule="evenodd" />
+        </mask>
+        <g mask="url(#pieOutside)"><path data-ring class="shadow" fill-rule="evenodd" filter="url(#tbShadow)" /></g>
+      </svg>
+      <span class="pie-fx"></span>
+      <span class="pie-tint"></span>
+      <svg class="pie-rim">
+        <clipPath id="pieClip"><path data-ring clip-rule="evenodd" /></clipPath>
+        <path data-ring class="glow" clip-path="url(#pieClip)" filter="url(#tbGlow)" />
+        <g id="pieDividers"></g>
+        <g id="pieLensG"><path id="pieLens" class="lens" /></g>
+        <path data-ring class="rim" />
+      </svg>
+      <div id="pieItems"></div>
+      <div class="pie-hub" id="pieHub"><span id="pieHubLabel">EK</span></div>
+    </div>
   </div>
 
   <script src="icons.js"></script>

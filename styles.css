@@ -74,12 +74,13 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 /* ---------- right-click pie menu ---------- */
 .pie {
   position: fixed; left: 0; top: 0; width: 300px; height: 300px; z-index: 10;
-  isolation: isolate; pointer-events: none; user-select: none;
+  pointer-events: none; user-select: none;
   opacity: 0; transform: translate(var(--x), var(--y)) scale(.86);
   transition: opacity .16s var(--ease), transform .26s var(--ease);
 }
 .pie.show { opacity: 1; transform: translate(var(--x), var(--y)) scale(1); }
-.pie > svg, .pie-fx, .pie-tint { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pie-tilt { position: absolute; inset: 0; isolation: isolate; will-change: transform; transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+.pie-tilt > svg, .pie-fx, .pie-tint { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .pie-shadow { z-index: -4; }
 .pie-shadow .shadow { fill: rgba(0,0,0,.3); transform: translateY(10px); }
 .pie-fx { z-index: -3; -webkit-backdrop-filter: blur(8px) saturate(120%); backdrop-filter: blur(8px) saturate(120%); }
@@ -90,8 +91,8 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .pie-rim .divider { stroke: rgba(0,0,0,.07); stroke-width: 1; }
 .pie-rim .divider-hi { stroke: rgba(255,255,255,.7); stroke-width: 1; }
 .pie-rim .lens {
-  fill: #fff; stroke: #fff; stroke-width: 10; stroke-linejoin: round; opacity: .86;
-  filter: drop-shadow(0 1px 1px rgba(0,0,0,.08)) drop-shadow(0 5px 8px rgba(0,0,0,.14));
+  fill: #fff; stroke: #fff; stroke-width: 10; stroke-linejoin: round; opacity: .92;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.1)) drop-shadow(0 8px 14px rgba(0,0,0,.22));
 }
 #pieLensG { opacity: 0; transition: opacity .15s; }
 .pie.hovering #pieLensG { opacity: 1; }

@@ -39,7 +39,7 @@
   const items = TABS.map((t, i) => {
     const el = document.createElement("div");
     el.className = "pie-item";
-    const deg = -90 + STEP * i, [x, y] = pt(MID, deg), [hx, hy] = pt(MID + 5, deg);
+    const deg = -90 + STEP * i, [x, y] = pt(MID, deg), [hx, hy] = pt(MID + 9, deg);
     el.style.cssText = `--ix:${f(x)}px;--iy:${f(y)}px;--hx:${f(hx)}px;--hy:${f(hy)}px`;
     el.innerHTML = `<svg viewBox="0 0 24 24">${ICONS[t.toLowerCase()]}</svg><span>${t}</span>`;
     itemsEl.appendChild(el);
@@ -48,27 +48,33 @@
 
   // ---------- state ----------
   let open = false, hot = -1, openedAt = 0, cx = 0, cy = 0;
-  let ang = 0, target = 0, raf = 0;
+  let ang = 0, vel = 0, target = 0, raf = 0;
 
-  // the highlight glides after the pointer's exact angle rather than jumping between wedges
-  function follow() {
-    ang += (target - ang) * 0.3;
-    if (Math.abs(target - ang) < 0.05) { ang = target; raf = 0; } else raf = requestAnimationFrame(follow);
-    lensG.setAttribute("transform", `rotate(${f(ang)} ${C} ${C})`);
-  }
-  function aim(deg) {
-    if (hot < 0) { ang = target = deg; lensG.setAttribute("transform", `rotate(${f(deg)} ${C} ${C})`); return; }
-    target += ((((deg - target) % 360) + 540) % 360) - 180;
-    if (!raf) raf = requestAnimationFrame(follow);
+  // highlight snaps to the hovered wedge with a little spring, and lifts out of the ring
+  const LIFT = 7;
+  let lift = 0;
+  function spring() {
+    vel = (vel + (target - ang) * 0.2) * 0.64;
+    ang += vel;
+    lift += (1 - lift) * 0.22;
+    const still = Math.abs(target - ang) < 0.02 && Math.abs(vel) < 0.02 && 1 - lift < 0.005;
+    if (still) { ang = target; lift = 1; raf = 0; } else raf = requestAnimationFrame(spring);
+    lensG.setAttribute("transform", `rotate(${f(ang)} ${C} ${C}) translate(0 ${f(-LIFT * lift)})`);
   }
 
   function setHot(i) {
     if (i === hot) return;
+    const was = hot;
     hot = i;
     items.forEach((el, j) => el.classList.toggle("hot", j === i));
     pie.classList.toggle("hovering", i >= 0);
     hubLabel.textContent = i >= 0 ? TABS[i] : "EK";
     if (i < 0) return;
+    const deg = STEP * i;
+    if (was < 0) { ang = target = deg; vel = 0; }
+    else target += ((((deg - target) % 360) + 540) % 360) - 180;
+    lift = 0.25;
+    if (!raf) raf = requestAnimationFrame(spring);
     tick();
     navigator.vibrate?.(6);
   }
@@ -84,7 +90,7 @@
     setHot(-1); track(x, y);
   }
   function hide() {
-    open = false; setHot(-1);
+    open = false; setHot(-1); lean(0, 0);
     pie.classList.remove("show"); document.body.classList.remove("pie-open");
     pie.setAttribute("aria-hidden", "true");
   }
@@ -98,11 +104,25 @@
   }
 
   // like the Sims menu, the wedge follows the pointer's direction from the center
+  // the whole menu leans toward the pointer
+  const TILT = 14, tiltEl = document.getElementById("pieTilt");
+  let rx = 0, ry = 0, trx = 0, try_ = 0, tiltRaf = 0;
+  function tilt() {
+    rx += (trx - rx) * 0.14; ry += (try_ - ry) * 0.14;
+    tiltEl.style.setProperty("--rx", `${f(rx)}deg`); tiltEl.style.setProperty("--ry", `${f(ry)}deg`);
+    tiltRaf = Math.abs(trx - rx) + Math.abs(try_ - ry) > 0.01 ? requestAnimationFrame(tilt) : 0;
+  }
+  function lean(dx, dy) {
+    const d = Math.hypot(dx, dy), k = d ? Math.min(1, d / RO) / d : 0;
+    trx = -dy * k * TILT; try_ = dx * k * TILT;
+    if (!tiltRaf) tiltRaf = requestAnimationFrame(tilt);
+  }
+
   function track(x, y) {
     const dx = x - cx, dy = y - cy, dist = Math.hypot(dx, dy);
+    lean(dx, dy);
     if (dist < 30 || dist > RO + 80) return setHot(-1);
     const deg = ((Math.atan2(dy, dx) * 180) / Math.PI + 90 + 360) % 360;
-    aim(deg);
     setHot(Math.round(deg / STEP) % N);
   }
 
@@ -120,8 +140,8 @@
   addEventListener("keydown", (e) => {
     if (!open) return;
     if (e.key === "Escape") hide();
-    else if (e.key === "ArrowRight" || e.key === "ArrowDown") { const i = (Math.max(hot, 0) + 1) % N; aim(STEP * i); setHot(i); }
-    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { const i = (hot - 1 + N) % N; aim(STEP * i); setHot(i); }
+    else if (e.key === "ArrowRight" || e.key === "ArrowDown") setHot((Math.max(hot, 0) + 1) % N);
+    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") setHot((hot - 1 + N) % N);
     else if (e.key === "Enter" && hot >= 0) choose(hot);
     else return;
     e.preventDefault();
