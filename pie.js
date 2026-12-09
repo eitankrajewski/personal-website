@@ -108,7 +108,7 @@
 
   // like the Sims menu, the wedge follows the pointer's direction from the center
   // the whole menu leans toward the pointer
-  const NUB = 15, TILT = 14, tiltEl = document.getElementById("pieTilt");
+  const NUB = 16, TILT = 14, tiltEl = document.getElementById("pieTilt");
   let rx = 0, ry = 0, trx = 0, try_ = 0, tiltRaf = 0;
   function tilt() {
     rx += (trx - rx) * 0.14; ry += (try_ - ry) * 0.14;
@@ -124,7 +124,7 @@
   function track(x, y) {
     const dx = x - cx, dy = y - cy, dist = Math.hypot(dx, dy);
     lean(dx, dy);
-    const nk = dist ? (Math.min(dist, MID) / MID) * NUB / dist : 0;
+    const nk = dist ? (NUB * (1 - Math.exp(-dist / 18))) / dist : 0;
     hubEl.style.setProperty("--nx", `${f(dx * nk)}px`); hubEl.style.setProperty("--ny", `${f(dy * nk)}px`);
     if (dist < 30 || dist > RO + 80) return setHot(-1);
     const deg = ((Math.atan2(dy, dx) * 180) / Math.PI + 90 + 360) % 360;

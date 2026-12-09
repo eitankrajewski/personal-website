@@ -138,5 +138,5 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
   display: block; position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%;
   background: radial-gradient(circle at 40% 30%, #55555a, #0d0d0e 72%);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 7px 10px -3px rgba(0,0,0,.5);
-  transform: translate(var(--nx, 0px), var(--ny, 0px)); transition: transform .14s var(--ease), box-shadow .14s;
+  transform: translate(var(--nx, 0px), var(--ny, 0px)); transition: transform .07s linear;
 }
