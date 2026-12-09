@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Eitan Krajewski</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+  <header class="topbar">
+    <div class="left">
+      <button class="pill icon" id="shuffle" title="Shuffle"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg></button>
+      <div class="dropdown">
+        <button class="pill" id="catBtn">All Items</button>
+        <div class="menu glass" id="catMenu"></div>
+      </div>
+      <form class="search pill" id="search" autocomplete="off">
+        <span class="label">Search</span>
+        <input id="q" type="text" placeholder="Search the catalog…" aria-label="Search" />
+      </form>
+    </div>
+    <div class="brand">
+      <div class="plumbob" aria-hidden="true"><span></span><span></span></div>
+      <h1 id="wordmark"></h1>
+    </div>
+    <div class="right">
+      <button class="pill" id="bagBtn">Bag <b id="bagCount">0</b></button>
+    </div>
+  </header>
+
+  <div class="subbar">
+    <p id="tagline"></p>
+    <div class="dropdown">
+      <button class="pill small" id="sortBtn">Sort</button>
+      <div class="menu glass right" id="sortMenu">
+        <button data-sort="new">Newest</button>
+        <button data-sort="old">Oldest</button>
+        <button data-sort="az">A – Z</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="grid" id="grid"></main>
+  <p class="empty" id="empty" hidden>Nothing matches. Try another search.</p>
+
+  <footer class="foot"><span id="footName"></span> · Right-click anywhere (or press <kbd>M</kbd>) for the menu</footer>
+
+  <!-- density slider -->
+  <div class="density glass">
+    <input type="range" id="density" min="2" max="6" value="4" aria-label="Grid density" />
+    <span id="densityVal">4</span>
+  </div>
+
+  <!-- pie menu trigger -->
+  <button class="fab glass" id="fab" title="Open menu"><span id="fabInitials"></span></button>
+
+  <div class="veil" id="veil"></div>
+
+  <!-- search results overlay -->
+  <div class="results glass" id="results"></div>
+
+  <!-- pie menu -->
+  <div class="pie" id="pie" aria-hidden="true">
+    <div class="pie-center glass"><span id="pieInitials"></span></div>
+  </div>
+
+  <!-- product drawer -->
+  <aside class="drawer glass" id="drawer" aria-hidden="true"></aside>
+
+  <!-- bag drawer -->
+  <aside class="drawer glass" id="bag" aria-hidden="true"></aside>
+
+  <div class="toast glass" id="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
