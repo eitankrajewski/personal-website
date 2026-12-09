@@ -7,22 +7,8 @@
   const fx = pie.querySelector(".pie-fx"), tint = pie.querySelector(".pie-tint");
   const lensG = document.getElementById("pieLensG"), lens = document.getElementById("pieLens");
   const hubLabel = document.getElementById("pieHubLabel"), hubEl = document.getElementById("pieHub");
-  const HUB = new URLSearchParams(location.search).get("hub") || "mono";
-  pie.dataset.hub = HUB;
-  const icon = (t) => `<svg viewBox="0 0 24 24">${ICONS[t.toLowerCase()]}</svg>`;
-  function hubRest() {
-    if (HUB === "icon") return '<i class="dot"></i>';
-    if (HUB === "clock") {
-      const [hm, ap] = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).split(" ");
-      return `<span class="time"><b>${hm}</b><small>${ap || ""}</small></span>`;
-    }
-    return "EK";
-  }
-  function setHub(i) {
-    hubLabel.classList.toggle("rest", i < 0);
-    hubLabel.innerHTML = i < 0 ? hubRest() : HUB === "icon" ? icon(TABS[i]) : TABS[i];
-  }
-  setHub(-1);
+  // the center is a joystick bead; its label is only for screen readers
+  const setHub = (i) => { hubLabel.textContent = i < 0 ? "" : TABS[i]; };
   const pt = (r, deg) => { const a = (deg * Math.PI) / 180; return [C + r * Math.cos(a), C + r * Math.sin(a)]; };
   const f = (n) => n.toFixed(2);
 
@@ -122,7 +108,7 @@
 
   // like the Sims menu, the wedge follows the pointer's direction from the center
   // the whole menu leans toward the pointer
-  const TILT = 14, tiltEl = document.getElementById("pieTilt");
+  const NUB = 15, TILT = 14, tiltEl = document.getElementById("pieTilt");
   let rx = 0, ry = 0, trx = 0, try_ = 0, tiltRaf = 0;
   function tilt() {
     rx += (trx - rx) * 0.14; ry += (try_ - ry) * 0.14;
@@ -138,7 +124,7 @@
   function track(x, y) {
     const dx = x - cx, dy = y - cy, dist = Math.hypot(dx, dy);
     lean(dx, dy);
-    const nk = dist ? Math.min(dist, RO) / RO * 12 / dist : 0;
+    const nk = dist ? (Math.min(dist, MID) / MID) * NUB / dist : 0;
     hubEl.style.setProperty("--nx", `${f(dx * nk)}px`); hubEl.style.setProperty("--ny", `${f(dy * nk)}px`);
     if (dist < 30 || dist > RO + 80) return setHot(-1);
     const deg = ((Math.atan2(dy, dx) * 180) / Math.PI + 90 + 360) % 360;
