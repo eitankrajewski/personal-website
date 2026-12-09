@@ -48,27 +48,27 @@
 
   // ---------- state ----------
   let open = false, hot = -1, openedAt = 0, cx = 0, cy = 0;
-  let ang = 0, vel = 0, target = 0, raf = 0;
+  let ang = 0, target = 0, raf = 0;
 
-  function spring() {
-    vel = (vel + (target - ang) * 0.2) * 0.64;
-    ang += vel;
-    if (Math.abs(target - ang) < 0.02 && Math.abs(vel) < 0.02) { ang = target; raf = 0; }
-    else raf = requestAnimationFrame(spring);
+  // the highlight glides after the pointer's exact angle rather than jumping between wedges
+  function follow() {
+    ang += (target - ang) * 0.3;
+    if (Math.abs(target - ang) < 0.05) { ang = target; raf = 0; } else raf = requestAnimationFrame(follow);
     lensG.setAttribute("transform", `rotate(${f(ang)} ${C} ${C})`);
+  }
+  function aim(deg) {
+    if (hot < 0) { ang = target = deg; lensG.setAttribute("transform", `rotate(${f(deg)} ${C} ${C})`); return; }
+    target += ((((deg - target) % 360) + 540) % 360) - 180;
+    if (!raf) raf = requestAnimationFrame(follow);
   }
 
   function setHot(i) {
     if (i === hot) return;
-    const was = hot;
     hot = i;
     items.forEach((el, j) => el.classList.toggle("hot", j === i));
     pie.classList.toggle("hovering", i >= 0);
     hubLabel.textContent = i >= 0 ? TABS[i] : "EK";
     if (i < 0) return;
-    const deg = STEP * i;
-    if (was < 0) { ang = target = deg; vel = 0; lensG.setAttribute("transform", `rotate(${deg} ${C} ${C})`); }
-    else { target += ((((deg - target) % 360) + 540) % 360) - 180; if (!raf) raf = requestAnimationFrame(spring); }
     navigator.vibrate?.(6);
   }
 
@@ -100,6 +100,7 @@
     const dx = x - cx, dy = y - cy, dist = Math.hypot(dx, dy);
     if (dist < 30 || dist > RO + 80) return setHot(-1);
     const deg = ((Math.atan2(dy, dx) * 180) / Math.PI + 90 + 360) % 360;
+    aim(deg);
     setHot(Math.round(deg / STEP) % N);
   }
 
@@ -117,8 +118,8 @@
   addEventListener("keydown", (e) => {
     if (!open) return;
     if (e.key === "Escape") hide();
-    else if (e.key === "ArrowRight" || e.key === "ArrowDown") setHot((Math.max(hot, 0) + 1) % N);
-    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") setHot((hot - 1 + N) % N);
+    else if (e.key === "ArrowRight" || e.key === "ArrowDown") { const i = (Math.max(hot, 0) + 1) % N; aim(STEP * i); setHot(i); }
+    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { const i = (hot - 1 + N) % N; aim(STEP * i); setHot(i); }
     else if (e.key === "Enter" && hot >= 0) choose(hot);
     else return;
     e.preventDefault();
