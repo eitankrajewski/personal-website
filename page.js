@@ -1,39 +1,90 @@
 (() => {
-  // typefaces to try; tracking and weight are tuned per face so each looks its best at display size
-  const FONTS = [
-    { name: "Inter", stack: 'Inter, "Helvetica Neue", Arial, sans-serif', track: "-.035em", weight: 500 },
-    { name: "Geist", stack: 'Geist, "Helvetica Neue", Arial, sans-serif', track: "-.045em", weight: 400 },
-    { name: "Instrument Serif", stack: '"Instrument Serif", Georgia, serif', track: "-.015em", weight: 400 },
-    { name: "Fraunces", stack: 'Fraunces, Georgia, serif', track: "-.03em", weight: 300 },
-    { name: "Space Grotesk", stack: '"Space Grotesk", Arial, sans-serif', track: "-.04em", weight: 500 },
-    { name: "IBM Plex Mono", stack: '"IBM Plex Mono", ui-monospace, monospace', track: "-.06em", weight: 400 },
+  const NAME = "Eitan Krajewski";
+  const FINAL = { family: "Fraunces", scale: 1 };
+  // display faces the letters flicker through while being typed; scale evens out their visual size
+  const WILD = [
+    { family: "Bungee Shade", scale: 0.78 },
+    { family: "Monoton", scale: 0.82 },
+    { family: "Rubik Glitch", scale: 0.86 },
+    { family: "Press Start 2P", scale: 0.6 },
+    { family: "UnifrakturMaguntia", scale: 1.02 },
+    { family: "Major Mono Display", scale: 0.86 },
+    { family: "Bodoni Moda", scale: 1, style: "italic" },
+    { family: "Syne", scale: 0.92, weight: 800 },
+    { family: "Silkscreen", scale: 0.84 },
+    { family: "Libre Barcode 39 Text", scale: 1.25 },
+    { family: "Rubik Mono One", scale: 0.8 },
+    { family: "Instrument Serif", scale: 1.08, style: "italic" },
+    { family: "IBM Plex Mono", scale: 0.9, weight: 500 },
+    { family: "Space Grotesk", scale: 0.92, weight: 600 },
   ];
-  const root = document.documentElement, nameEl = document.getElementById("fontName");
-  let fi = Math.max(0, FONTS.findIndex((f) => f.name === localStorage.getItem("font")));
+  const TYPE_MS = 120, DELETE_MS = 55, FLICKERS = 6, FLICKER_MS = 42, HOLD_MS = 2400, GAP_MS = 650;
 
-  function apply() {
-    const f = FONTS[fi];
-    root.style.setProperty("--font", f.stack);
-    root.style.setProperty("--track", f.track);
-    root.style.setProperty("--display-weight", f.weight);
-    nameEl.textContent = f.name;
-    localStorage.setItem("font", f.name);
-    dispatchEvent(new Event("fontchange"));
-  }
-  const next = () => { fi = (fi + 1) % FONTS.length; apply(); swapTitle(); };
-  document.getElementById("fontSwitch").addEventListener("click", next);
-  addEventListener("keydown", (e) => {
-    if ((e.key === "f" || e.key === "F") && !e.metaKey && !e.ctrlKey && !e.altKey && !document.body.classList.contains("pie-open")) next();
-  });
-  apply();
-
-  // the page title follows the selected tab
   const title = document.getElementById("secTitle"), index = document.getElementById("secIndex");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const setFace = (el, f) => {
+    el.style.fontFamily = `"${f.family}", ${f === FINAL ? "Georgia, serif" : "var(--display)"}`;
+    el.style.fontSize = `${f.scale}em`;
+    el.style.fontStyle = f.style || "normal";
+    el.style.fontWeight = f.weight || "";
+    el.classList.toggle("wild", f !== FINAL);
+  };
+  const fontsReady = Promise.race([
+    Promise.all([FINAL, ...WILD].map((f) => document.fonts.load(`${f.style || ""} ${f.weight || 400} 40px "${f.family}"`, NAME))),
+    sleep(1500),
+  ]);
+
+  let run = 0;
+  async function typewriter(id) {
+    title.innerHTML = '<span class="tw" aria-hidden="true"></span><span class="caret" aria-hidden="true"></span>';
+    const tw = title.firstChild;
+    if (reduced) { tw.textContent = NAME; return; }
+    await fontsReady;
+    let last = -1;
+    const pick = () => { let i; do i = Math.floor(Math.random() * WILD.length); while (i === last); last = i; return WILD[i]; };
+    while (id === run) {
+      title.classList.add("typing");
+      for (const ch of NAME) {
+        if (id !== run) return;
+        const span = document.createElement("span");
+        span.className = "tw-ch"; span.textContent = ch;
+        setFace(span, FINAL);
+        tw.appendChild(span);
+        span.style.width = `${span.getBoundingClientRect().width}px`;
+        if (ch !== " ") {
+          for (let n = 0; n < FLICKERS; n++) setTimeout(() => setFace(span, pick()), n * FLICKER_MS);
+          setTimeout(() => setFace(span, FINAL), FLICKERS * FLICKER_MS);
+        }
+        await sleep(TYPE_MS);
+      }
+      title.classList.remove("typing");
+      await sleep(HOLD_MS);
+      title.classList.add("typing");
+      while (tw.lastChild) {
+        if (id !== run) return;
+        tw.lastChild.remove();
+        await sleep(DELETE_MS);
+      }
+      title.classList.remove("typing");
+      await sleep(GAP_MS);
+    }
+  }
+
   function swapTitle() { title.classList.remove("swap"); title.offsetWidth; title.classList.add("swap"); }
+  function show(name, i) {
+    index.textContent = String(i + 1).padStart(2, "0");
+    title.setAttribute("aria-label", name === "Home" ? NAME : name);
+    const id = ++run;
+    title.classList.remove("typing");
+    if (name === "Home") typewriter(id);
+    else { title.textContent = name; swapTitle(); }
+  }
+  let current = "";
   addEventListener("tabchange", (e) => {
-    if (title.textContent === e.detail.name) return;
-    title.textContent = e.detail.name;
-    index.textContent = String(e.detail.index + 1).padStart(2, "0");
-    swapTitle();
+    if (e.detail.name === current) return;
+    current = e.detail.name;
+    show(current, e.detail.index);
   });
+  if (!current) { current = "Home"; show("Home", 0); }
 })();

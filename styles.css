@@ -1,6 +1,7 @@
 :root {
   --ink: #0d0d0e; --muted: #8a8a8f; --ease: cubic-bezier(.22, .61, .36, 1); --p: 0;
-  --font: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; --track: -.035em; --display-weight: 500;
+  --font: Geist, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --display: Fraunces, Georgia, serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -21,16 +22,22 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .bl { left: 40px; bottom: 34px; }
 .mark { font-weight: 500; }
 .hint { color: var(--muted); font-size: 11.5px; }
-.font-switch { display: flex; align-items: baseline; gap: 10px; color: var(--muted); transition: color .2s; }
-.font-switch:hover, .font-switch:focus-visible { color: var(--ink); outline: none; }
-.font-switch .aa { color: var(--ink); font-size: 15px; font-weight: 500; }
 
 .stage { position: fixed; left: clamp(40px, 12vw, 220px); top: 34vh; }
 .sec-index { margin: 0 0 18px; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
 .sec-title {
-  margin: 0; font-size: clamp(44px, 6vw, 88px); line-height: 1; font-weight: var(--display-weight); letter-spacing: var(--track);
-  white-space: nowrap; user-select: none;
+  margin: 0; font-family: var(--display); font-size: clamp(44px, 6vw, 88px); line-height: 1; font-weight: 300; letter-spacing: -.03em;
+  font-variation-settings: "opsz" 144; white-space: nowrap; user-select: none; min-height: 1.15em;
 }
+/* typewriter name: each glyph gets a fixed box (its final width) so the wild fonts flicker in place */
+.tw-ch { display: inline-block; text-align: center; white-space: pre; }
+.tw-ch.wild { letter-spacing: 0; }
+.caret {
+  display: inline-block; width: 2px; height: .82em; margin-left: .06em; vertical-align: -.04em; background: var(--ink);
+  animation: blink 1s steps(1) infinite;
+}
+.typing .caret { animation: none; }
+@keyframes blink { 50% { opacity: 0; } }
 .sec-title.swap { animation: swap .5s var(--ease); }
 @keyframes swap { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
 @keyframes fade { from { opacity: 0; } }
