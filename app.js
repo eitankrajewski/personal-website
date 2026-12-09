@@ -1,15 +1,4 @@
 (() => {
-  const ICON = {
-    home: '<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
-    about: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
-    experience: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
-    projects: '<path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>',
-    skills: '<path d="M12 3 2 8l10 5 10-5z"/><path d="M2 13l10 5 10-5M2 17l10 5 10-5"/>',
-    education: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',
-    resume: '<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/>',
-    writing: '<path d="M4 20h4L20 8l-4-4L4 16z"/><path d="M14 6l4 4"/>',
-    contact: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
-  };
   const TABS = ["Home", "About", "Experience", "Projects", "Skills", "Education", "Resume", "Writing", "Contact"];
   const N = TABS.length;
 
@@ -19,12 +8,11 @@
   const hit = document.getElementById("hit");
   const lens = document.getElementById("lens"), start = document.getElementById("start"), clock = document.getElementById("clock");
   const itemsEl = document.getElementById("items");
-  const defs = document.querySelector("svg.defs defs");
 
   const items = TABS.map((t, i) => {
     const b = document.createElement("button");
     b.className = "wb-item"; b.setAttribute("role", "tab"); b.dataset.i = i;
-    b.innerHTML = `<svg viewBox="0 0 24 24">${ICON[t.toLowerCase()]}</svg><span>${t}</span>`;
+    b.innerHTML = `<svg viewBox="0 0 24 24">${ICONS[t.toLowerCase()]}</svg><span>${t}</span>`;
     itemsEl.appendChild(b);
     return b;
   });
@@ -70,36 +58,7 @@
 
   // ---------- liquid refraction (displacement = gradient of blurred shape mask) ----------
   const KEYS = [0, 0.2, 0.4, 0.6, 0.8, 1];
-  const filters = KEYS.map((p, n) => {
-    const W = Math.ceil(BW), H = BH;
-    const c = document.createElement("canvas"); c.width = W; c.height = H;
-    const g = c.getContext("2d");
-    g.fillStyle = "#000"; g.fillRect(0, 0, W, H); g.fillStyle = "#fff"; g.fill(new Path2D(shape(p)));
-    const mask = g.getImageData(0, 0, W, H).data;
-    const b = document.createElement("canvas"); b.width = W; b.height = H;
-    const bg = b.getContext("2d");
-    bg.fillStyle = "#000"; bg.fillRect(0, 0, W, H); bg.filter = "blur(7px)"; bg.drawImage(c, 0, 0);
-    const v = bg.getImageData(0, 0, W, H).data;
-    const at = (x, y) => v[(Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))) * 4];
-    const gx = new Float32Array(W * H), gy = new Float32Array(W * H);
-    let max = 1;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const i = y * W + x; if (!mask[i * 4]) continue;
-      gx[i] = at(x + 1, y) - at(x - 1, y); gy[i] = at(x, y + 1) - at(x, y - 1);
-      max = Math.max(max, Math.abs(gx[i]), Math.abs(gy[i]));
-    }
-    const out = g.createImageData(W, H), o = out.data;
-    for (let i = 0; i < W * H; i++) { o[i * 4] = 128 + (gx[i] / max) * 127; o[i * 4 + 1] = 128 + (gy[i] / max) * 127; o[i * 4 + 2] = 128; o[i * 4 + 3] = 255; }
-    g.putImageData(out, 0, 0);
-    const f = document.createElementNS("http://www.w3.org/2000/svg", "filter");
-    f.id = `wb-lg-${n}`;
-    for (const [k, val] of Object.entries({ x: 0, y: 0, width: W, height: H, filterUnits: "userSpaceOnUse", "color-interpolation-filters": "sRGB" })) f.setAttribute(k, val);
-    f.innerHTML = `<feImage href="${c.toDataURL()}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" result="map"/>
-      <feGaussianBlur in="SourceGraphic" stdDeviation="1.5" result="soft"/>
-      <feDisplacementMap in="soft" in2="map" scale="46" xChannelSelector="R" yChannelSelector="G"/>`;
-    defs.appendChild(f);
-    return f.id;
-  });
+  const filters = KEYS.map((p, n) => liquidFilter(shape(p), BW, BH, `wb-lg-${n}`));
 
   // ---------- state ----------
   let p = 0, pTarget = 0;          // openness
@@ -196,7 +155,9 @@
   items.forEach((el) => el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goTo(+el.dataset.i); } }));
 
   function goTo(i) { posTarget = Math.round(pos) + wrap(i - Math.round(pos)); }
+  window.wheelbar = { goTo: (name) => { const i = TABS.indexOf(name); if (i >= 0) goTo(i); } };
   addEventListener("keydown", (e) => {
+    if (document.body.classList.contains("pie-open")) return;
     if (e.key === "ArrowRight") posTarget = Math.round(posTarget) + 1;
     if (e.key === "ArrowLeft") posTarget = Math.round(posTarget) - 1;
   });

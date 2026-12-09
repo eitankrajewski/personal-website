@@ -70,3 +70,50 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .wb-item:hover { color: #2a2a2d; }
 .wb-item.active { color: var(--ink); }
 .wb-item:focus-visible { outline: none; color: var(--ink); text-decoration: underline; }
+
+/* ---------- right-click pie menu ---------- */
+.pie {
+  position: fixed; left: 0; top: 0; width: 300px; height: 300px; z-index: 10;
+  isolation: isolate; pointer-events: none; user-select: none;
+  opacity: 0; transform: translate(var(--x), var(--y)) scale(.86);
+  transition: opacity .16s var(--ease), transform .26s var(--ease);
+}
+.pie.show { opacity: 1; transform: translate(var(--x), var(--y)) scale(1); }
+.pie > svg, .pie-fx, .pie-tint { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pie-shadow { z-index: -4; }
+.pie-shadow .shadow { fill: rgba(0,0,0,.3); transform: translateY(10px); }
+.pie-fx { z-index: -3; -webkit-backdrop-filter: blur(8px) saturate(120%); backdrop-filter: blur(8px) saturate(120%); }
+.pie-tint { z-index: -2; background: radial-gradient(circle at 50% 35%, rgba(255,255,255,.5), rgba(255,255,255,.18) 70%); }
+.pie-rim { z-index: -1; }
+.pie-rim .rim { fill: none; stroke: url(#rimGrad); stroke-width: 1; }
+.pie-rim .glow { fill: none; stroke: rgba(255,255,255,.55); stroke-width: 7; }
+.pie-rim .divider { stroke: rgba(0,0,0,.07); stroke-width: 1; }
+.pie-rim .divider-hi { stroke: rgba(255,255,255,.7); stroke-width: 1; }
+.pie-rim .lens {
+  fill: #fff; stroke: #fff; stroke-width: 10; stroke-linejoin: round; opacity: .86;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.08)) drop-shadow(0 5px 8px rgba(0,0,0,.14));
+}
+#pieLensG { opacity: 0; transition: opacity .15s; }
+.pie.hovering #pieLensG { opacity: 1; }
+
+.pie-item {
+  position: absolute; left: 0; top: 0; width: 64px; height: 40px; margin: -20px 0 0 -32px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  color: #6a6a6f; transition: color .18s, transform .32s cubic-bezier(.3, 1.4, .5, 1);
+  transform: translate(var(--ix), var(--iy));
+}
+.pie-item svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.pie-item span { font-size: 10px; font-weight: 500; line-height: 1; white-space: nowrap; }
+.pie-item.hot { color: var(--ink); transform: translate(var(--hx), var(--hy)) scale(1.06); }
+.pie-item.chosen { animation: chosen .3s var(--ease); }
+@keyframes chosen { 50% { transform: translate(var(--hx), var(--hy)) scale(.92); } }
+
+.pie-hub {
+  position: absolute; left: 50%; top: 50%; width: 66px; height: 66px; margin: -33px 0 0 -33px; border-radius: 50%;
+  display: grid; place-items: center; color: #f2f2f2; font-size: 10.5px; font-weight: 600; letter-spacing: .02em;
+  background: radial-gradient(circle at 50% 30%, #3a3a3e, #0d0d0e 70%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), inset 0 -6px 12px rgba(0,0,0,.4), 0 4px 12px -4px rgba(0,0,0,.55);
+  transition: transform .3s cubic-bezier(.3, 1.4, .5, 1);
+}
+.pie.hovering .pie-hub { transform: scale(.94); }
+#pieHubLabel { transition: opacity .12s; }
