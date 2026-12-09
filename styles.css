@@ -1,26 +1,19 @@
-:root {
-  --ink: #0d0d0e;
-  --ease: cubic-bezier(.22, .61, .36, 1);
-  --p: 0;          /* 0 = resting bar, 1 = curved open bar (driven from JS) */
-}
+:root { --ink: #0d0d0e; --ease: cubic-bezier(.22, .61, .36, 1); --p: 0; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
   font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
   color: var(--ink);
   background: radial-gradient(120% 80% at 50% 0%, #f7f7f7 0%, #ebebeb 55%, #dedede 100%);
-  overflow: hidden;
-  -webkit-font-smoothing: antialiased;
+  overflow: hidden; -webkit-font-smoothing: antialiased;
 }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
 .defs { position: absolute; width: 0; height: 0; }
 
-/* ---------- backdrop ---------- */
 .stage { position: fixed; inset: 0; }
 .stage::after {
   content: ""; position: absolute; inset: 0;
-  background-image: radial-gradient(rgba(0,0,0,.085) 1px, transparent 1px);
-  background-size: 20px 20px;
+  background-image: radial-gradient(rgba(0,0,0,.085) 1px, transparent 1px); background-size: 20px 20px;
 }
 .name {
   position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); margin: 0;
@@ -29,70 +22,51 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
   user-select: none;
 }
 
-/* ---------- taskbar ---------- */
-.taskbar {
-  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
-  height: 112px; /* full open height incl. arch; only the drawn shape is visible */
-  isolation: isolate; pointer-events: none;
+/* ---------- wheel taskbar ---------- */
+.wheelbar {
+  position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+  isolation: isolate; pointer-events: none; user-select: none; touch-action: none;
   animation: enter .8s var(--ease) both;
 }
 @keyframes enter { from { opacity: 0; transform: translate(-50%, 24px); } }
-.taskbar.open { pointer-events: auto; }
-.taskbar > svg, .tb-fx, .tb-tint { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.tb-shadow { z-index: -4; }
-#shadowPath { fill: rgba(0,0,0,.28); transform: translateY(8px); }
-.tb-fx { z-index: -3; -webkit-backdrop-filter: blur(8px) saturate(120%); backdrop-filter: blur(8px) saturate(120%); }
-.tb-tint { z-index: -2; background: linear-gradient(180deg, rgba(255,255,255,.38), rgba(255,255,255,.16)); }
-.tb-rim { z-index: -1; }
-#rimPath { fill: none; stroke: url(#rimGrad); stroke-width: 1; }
-#glowPath { fill: none; stroke: rgba(255,255,255,.55); stroke-width: 7; }
+.wheelbar.open { pointer-events: auto; cursor: grab; }
+.wheelbar.dragging { cursor: grabbing; }
+.wheelbar > svg, .wb-fx, .wb-tint { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.wb-shadow { z-index: -4; }
+.wb-shadow .shadow { fill: rgba(0,0,0,.28); transform: translateY(8px); }
+.wb-fx { z-index: -3; -webkit-backdrop-filter: blur(8px) saturate(120%); backdrop-filter: blur(8px) saturate(120%); }
+.wb-tint { z-index: -2; background: linear-gradient(180deg, rgba(255,255,255,.4), rgba(255,255,255,.16)); }
+.wb-rim { z-index: -1; }
+.wb-rim .rim { fill: none; stroke: url(#rimGrad); stroke-width: 1; }
+.wb-rim .glow { fill: none; stroke: rgba(255,255,255,.55); stroke-width: 7; }
+.wb-rim .hit { fill: transparent; stroke: none; }
 
-.tb-row {
-  position: absolute; left: 0; bottom: 0; width: max-content; height: 44px; padding: 0 6px;
-  display: flex; align-items: center; gap: 4px; pointer-events: auto;
+/* everything riding the arc is positioned from JS with translate + rotate */
+.wb-lens, .wb-start, .wb-clock, .wb-item { position: absolute; left: 0; top: 0; will-change: transform; }
+
+.wb-lens {
+  width: 56px; height: calc(34px + var(--p) * 14px); border-radius: 13px; z-index: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,.5));
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0,0,0,.08), 0 4px 10px -4px rgba(0,0,0,.2);
 }
-.tb-row > * { transform: translateY(calc(var(--lift, 0) * -1px)); }
-
-.tb-start {
-  width: 32px; height: 32px; border-radius: 50%; flex: none; color: #f2f2f2;
-  font-size: 11px; font-weight: 600; letter-spacing: .04em;
+.wb-start {
+  width: 30px; height: 30px; border-radius: 50%; color: #f2f2f2; pointer-events: auto;
+  font-size: 10.5px; font-weight: 600; letter-spacing: .04em;
   background: linear-gradient(180deg, #2b2b2e, #0d0d0e);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 6px -2px rgba(0,0,0,.5);
-  transition: opacity .2s;
 }
-.tb-start:hover { opacity: .85; }
-.tb-sep { width: 1px; height: 20px; margin: 0 6px; background: rgba(0,0,0,.12); flex: none; }
+.wb-clock { font-size: 12px; font-weight: 500; color: #3a3a3d; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-.tb-apps { position: relative; display: flex; height: 44px; align-items: center; }
-.tb-app {
-  position: relative; z-index: 1; width: 58px; height: 34px; display: grid; place-items: center;
-  color: #4a4a4e; transition: color .2s;
-  transform: translateY(calc(var(--lift, 0) * -1px));
+.wb-items { position: absolute; inset: 0; z-index: 1; }
+.wb-item {
+  width: 56px; height: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  color: #6a6a6f; pointer-events: auto; transition: color .2s;
 }
-.tb-app svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.tb-app span {
-  position: absolute; top: calc(100% - 6px); left: 50%; transform: translate(-50%, calc((1 - var(--p)) * -6px));
-  font-size: 10px; font-weight: 500; letter-spacing: .01em; white-space: nowrap;
-  opacity: clamp(0, calc(var(--p) * 2.2 - 1.2), 1); pointer-events: none;
+.wb-item svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.wb-item span {
+  font-size: 10px; font-weight: 500; white-space: nowrap; line-height: 1;
+  max-height: calc(var(--p) * 12px); opacity: clamp(0, calc(var(--p) * 2.2 - 1.2), 1); overflow: hidden;
 }
-.tb-app:hover, .tb-app.active { color: var(--ink); }
-.tb-app::after { /* hover wash */
-  content: ""; position: absolute; inset: 0 2px calc(var(--p) * -16px); border-radius: 12px;
-  background: rgba(0,0,0,.045); opacity: 0; transition: opacity .2s;
-}
-.tb-app:hover::after { opacity: 1; }
-.tb-app:focus-visible { outline: none; }
-.tb-app:focus-visible::after { opacity: 1; box-shadow: inset 0 0 0 1.5px rgba(0,0,0,.35); }
-
-.tb-indicator {
-  position: absolute; z-index: 0; left: 0; top: 5px; width: 54px; height: calc(34px + var(--p) * 16px); border-radius: 12px;
-  background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.45));
-  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0,0,0,.08), 0 4px 10px -4px rgba(0,0,0,.18);
-  transform: translateY(calc(var(--ilift, 0) * -1px));
-  transition: left .45s var(--ease);
-}
-
-.tb-tray { display: flex; align-items: center; gap: 8px; padding: 0 8px 0 2px; font-size: 12px; font-weight: 500; color: #3a3a3d; font-variant-numeric: tabular-nums; }
-.tb-dot { width: 6px; height: 6px; border-radius: 50%; background: #2b2b2e; }
-
-@media (prefers-reduced-motion: reduce) { .taskbar { animation: none; } .tb-indicator { transition: none; } }
+.wb-item:hover { color: #2a2a2d; }
+.wb-item.active { color: var(--ink); }
+.wb-item:focus-visible { outline: none; color: var(--ink); text-decoration: underline; }
