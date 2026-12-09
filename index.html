@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Eitan Krajewski</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=1796851650" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=1796852125" />
 </head>
 <body>
   <svg class="defs" aria-hidden="true">
@@ -21,9 +22,17 @@
     </defs>
   </svg>
 
-  <div class="stage" aria-hidden="true">
-    <h1 class="name">Eitan Krajewski</h1>
-  </div>
+  <header class="corner tl"><span class="mark">Eitan Krajewski</span></header>
+  <button class="corner tr font-switch" id="fontSwitch" title="Try another typeface (F)">
+    <span class="aa">Aa</span><span id="fontName">Inter</span>
+  </button>
+
+  <main class="stage">
+    <p class="sec-index" id="secIndex">01</p>
+    <h1 class="sec-title" id="secTitle">Home</h1>
+  </main>
+
+  <p class="corner bl hint">Right-click anywhere for the quick menu</p>
 
   <nav class="wheelbar" id="bar" aria-label="Main">
     <svg class="wb-shadow" aria-hidden="true">
@@ -69,10 +78,11 @@
     </div>
   </div>
 
-  <script src="icons.js?v=1796851650"></script>
-  <script src="glass.js?v=1796851650"></script>
-  <script src="tick.js?v=1796851650"></script>
-  <script src="app.js?v=1796851650"></script>
-  <script src="pie.js?v=1796851650"></script>
+  <script src="icons.js?v=1796852125"></script>
+  <script src="glass.js?v=1796852125"></script>
+  <script src="tick.js?v=1796852125"></script>
+  <script src="app.js?v=1796852125"></script>
+  <script src="page.js?v=1796852125"></script>
+  <script src="pie.js?v=1796852125"></script>
 </body>
 </html>

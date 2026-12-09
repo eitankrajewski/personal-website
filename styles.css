@@ -1,26 +1,39 @@
-:root { --ink: #0d0d0e; --ease: cubic-bezier(.22, .61, .36, 1); --p: 0; }
+:root {
+  --ink: #0d0d0e; --muted: #8a8a8f; --ease: cubic-bezier(.22, .61, .36, 1); --p: 0;
+  --font: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; --track: -.035em; --display-weight: 500;
+}
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
-  font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--font);
   color: var(--ink);
-  background: radial-gradient(120% 80% at 50% 0%, #f7f7f7 0%, #ebebeb 55%, #dedede 100%);
+  background: radial-gradient(140% 100% at 30% 0%, #f8f8f8 0%, #f0f0f0 60%, #e8e8e8 100%);
   overflow: hidden; -webkit-font-smoothing: antialiased;
+  transition: opacity .2s;
 }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
 .defs { position: absolute; width: 0; height: 0; }
 
-.stage { position: fixed; inset: 0; }
-.stage::after {
-  content: ""; position: absolute; inset: 0;
-  background-image: radial-gradient(rgba(0,0,0,.085) 1px, transparent 1px); background-size: 20px 20px;
+/* lots of room: small corner marks, one quiet title, everything else empty */
+.corner { position: fixed; margin: 0; font-size: 12.5px; letter-spacing: -.005em; animation: fade .9s var(--ease) both; }
+.tl { left: 40px; top: 34px; }
+.tr { right: 40px; top: 34px; }
+.bl { left: 40px; bottom: 34px; }
+.mark { font-weight: 500; }
+.hint { color: var(--muted); font-size: 11.5px; }
+.font-switch { display: flex; align-items: baseline; gap: 10px; color: var(--muted); transition: color .2s; }
+.font-switch:hover, .font-switch:focus-visible { color: var(--ink); outline: none; }
+.font-switch .aa { color: var(--ink); font-size: 15px; font-weight: 500; }
+
+.stage { position: fixed; left: clamp(40px, 12vw, 220px); top: 34vh; }
+.sec-index { margin: 0 0 18px; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.sec-title {
+  margin: 0; font-size: clamp(44px, 6vw, 88px); line-height: 1; font-weight: var(--display-weight); letter-spacing: var(--track);
+  white-space: nowrap; user-select: none;
 }
-.name {
-  position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); margin: 0;
-  font-size: clamp(36px, 6vw, 84px); font-weight: 600; letter-spacing: -.045em; white-space: nowrap;
-  color: transparent; background: linear-gradient(180deg, #1c1c1e, #707075); -webkit-background-clip: text; background-clip: text;
-  user-select: none;
-}
+.sec-title.swap { animation: swap .5s var(--ease); }
+@keyframes swap { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
+@keyframes fade { from { opacity: 0; } }
 
 /* ---------- wheel taskbar ---------- */
 .wheelbar {

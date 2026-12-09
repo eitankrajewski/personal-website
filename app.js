@@ -84,7 +84,11 @@
     place(clock, at(L / 2 - 22), clock.offsetWidth, 16);
 
     const sel = ((Math.round(pos) % N) + N) % N;
-    if (sel !== lastSel) { if (lastSel >= 0) tick(); lastSel = sel; }
+    if (sel !== lastSel) {
+      if (lastSel >= 0) tick();
+      lastSel = sel;
+      dispatchEvent(new CustomEvent("tabchange", { detail: { name: TABS[sel], index: sel } }));
+    }
     items.forEach((el, i) => {
       const s = wrap(i - pos) * SPACING;
       const vis = Math.max(0, Math.min(1, (LIMIT - Math.abs(s)) / 36));
@@ -166,5 +170,6 @@
   const updateClock = () => (clock.textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
   updateClock(); setInterval(updateClock, 10_000);
   document.fonts.ready.then(() => { lastKey = ""; draw(); });
+  addEventListener("fontchange", () => document.fonts.ready.then(() => { lastKey = ""; draw(); }));
   loop();
 })();
