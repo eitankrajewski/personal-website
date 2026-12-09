@@ -24,7 +24,6 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .hint { color: var(--muted); font-size: 11.5px; }
 
 .stage { position: fixed; left: clamp(40px, 12vw, 220px); top: 34vh; }
-.sec-index { margin: 0 0 18px; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
 .sec-title {
   margin: 0; font-family: var(--display); font-size: clamp(44px, 6vw, 88px); line-height: 1; font-weight: 300; letter-spacing: -.03em;
   font-variation-settings: "opsz" 144; white-space: nowrap; user-select: none; min-height: 1.15em;
@@ -137,4 +136,31 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
   transition: transform .3s cubic-bezier(.3, 1.4, .5, 1);
 }
 .pie.hovering .pie-hub { transform: scale(.94); }
-#pieHubLabel { transition: opacity .12s; }
+#pieHubLabel { position: relative; display: grid; place-items: center; transition: opacity .12s; }
+.pie-hub svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* hub candidates (?hub=mono|icon|clock|glass|nub) */
+.pie[data-hub="mono"] #pieHubLabel.rest { font-family: var(--display); font-style: italic; font-size: 22px; font-weight: 300; letter-spacing: -.02em; font-variation-settings: "opsz" 144; }
+.pie-hub .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .85; }
+.pie-hub .time { display: grid; justify-items: center; gap: 2px; font-variant-numeric: tabular-nums; }
+.pie-hub .time b { font-size: 14px; font-weight: 500; letter-spacing: -.01em; }
+.pie-hub .time small { font-size: 8.5px; font-weight: 500; letter-spacing: .08em; opacity: .55; }
+.pie[data-hub="glass"] .pie-hub {
+  color: var(--ink);
+  background: radial-gradient(circle at 50% 28%, rgba(255,255,255,.95), rgba(236,236,238,.7) 75%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -5px 10px rgba(0,0,0,.06), 0 0 0 .5px rgba(0,0,0,.08), 0 6px 14px -6px rgba(0,0,0,.3);
+}
+.pie[data-hub="glass"] #pieHubLabel.rest { color: #9a9a9f; }
+.pie-nub { display: none; }
+.pie[data-hub="nub"] .pie-hub {
+  background: radial-gradient(circle at 50% 60%, rgba(255,255,255,.65), rgba(0,0,0,.06));
+  box-shadow: inset 0 3px 8px rgba(0,0,0,.18), inset 0 -1px 0 rgba(255,255,255,.9), 0 1px 0 rgba(255,255,255,.7);
+}
+.pie[data-hub="nub"].hovering .pie-hub { transform: none; }
+.pie[data-hub="nub"] #pieHubLabel { display: none; }
+.pie[data-hub="nub"] .pie-nub {
+  display: block; position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, #55555a, #0d0d0e 72%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 7px 10px -3px rgba(0,0,0,.5);
+  transform: translate(var(--nx, 0px), var(--ny, 0px)); transition: transform .14s var(--ease);
+}

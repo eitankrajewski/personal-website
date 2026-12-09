@@ -20,7 +20,7 @@
   ];
   const TYPE_MS = 120, DELETE_MS = 55, FLICKERS = 6, FLICKER_MS = 42, HOLD_MS = 2400, GAP_MS = 650;
 
-  const title = document.getElementById("secTitle"), index = document.getElementById("secIndex");
+  const title = document.getElementById("secTitle");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const setFace = (el, f) => {
@@ -72,8 +72,7 @@
   }
 
   function swapTitle() { title.classList.remove("swap"); title.offsetWidth; title.classList.add("swap"); }
-  function show(name, i) {
-    index.textContent = String(i + 1).padStart(2, "0");
+  function show(name) {
     title.setAttribute("aria-label", name === "Home" ? NAME : name);
     const id = ++run;
     title.classList.remove("typing");
@@ -84,7 +83,7 @@
   addEventListener("tabchange", (e) => {
     if (e.detail.name === current) return;
     current = e.detail.name;
-    show(current, e.detail.index);
+    show(current);
   });
-  if (!current) { current = "Home"; show("Home", 0); }
+  if (!current) { current = "Home"; show("Home"); }
 })();

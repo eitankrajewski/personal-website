@@ -6,7 +6,23 @@
   const pie = document.getElementById("pie");
   const fx = pie.querySelector(".pie-fx"), tint = pie.querySelector(".pie-tint");
   const lensG = document.getElementById("pieLensG"), lens = document.getElementById("pieLens");
-  const hubLabel = document.getElementById("pieHubLabel");
+  const hubLabel = document.getElementById("pieHubLabel"), hubEl = document.getElementById("pieHub");
+  const HUB = new URLSearchParams(location.search).get("hub") || "mono";
+  pie.dataset.hub = HUB;
+  const icon = (t) => `<svg viewBox="0 0 24 24">${ICONS[t.toLowerCase()]}</svg>`;
+  function hubRest() {
+    if (HUB === "icon") return '<i class="dot"></i>';
+    if (HUB === "clock") {
+      const [hm, ap] = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).split(" ");
+      return `<span class="time"><b>${hm}</b><small>${ap || ""}</small></span>`;
+    }
+    return "EK";
+  }
+  function setHub(i) {
+    hubLabel.classList.toggle("rest", i < 0);
+    hubLabel.innerHTML = i < 0 ? hubRest() : HUB === "icon" ? icon(TABS[i]) : TABS[i];
+  }
+  setHub(-1);
   const pt = (r, deg) => { const a = (deg * Math.PI) / 180; return [C + r * Math.cos(a), C + r * Math.sin(a)]; };
   const f = (n) => n.toFixed(2);
 
@@ -68,7 +84,7 @@
     hot = i;
     items.forEach((el, j) => el.classList.toggle("hot", j === i));
     pie.classList.toggle("hovering", i >= 0);
-    hubLabel.textContent = i >= 0 ? TABS[i] : "EK";
+    setHub(i);
     if (i < 0) return;
     const deg = STEP * i;
     if (was < 0) { ang = target = deg; vel = 0; }
@@ -98,6 +114,7 @@
     const el = items[i];
     el.classList.remove("chosen"); el.offsetWidth; el.classList.add("chosen");
     window.wheelbar?.goTo(TABS[i]);
+    dispatchEvent(new CustomEvent("tabchange", { detail: { name: TABS[i], index: i } }));
     tick(true);
     navigator.vibrate?.(12);
     setTimeout(hide, 200);
@@ -121,6 +138,8 @@
   function track(x, y) {
     const dx = x - cx, dy = y - cy, dist = Math.hypot(dx, dy);
     lean(dx, dy);
+    const nk = dist ? Math.min(dist, RO) / RO * 12 / dist : 0;
+    hubEl.style.setProperty("--nx", `${f(dx * nk)}px`); hubEl.style.setProperty("--ny", `${f(dy * nk)}px`);
     if (dist < 30 || dist > RO + 80) return setHot(-1);
     const deg = ((Math.atan2(dy, dx) * 180) / Math.PI + 90 + 360) % 360;
     setHot(Math.round(deg / STEP) % N);
