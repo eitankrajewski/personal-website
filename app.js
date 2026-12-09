@@ -63,7 +63,7 @@
   // ---------- state ----------
   let p = 0, pTarget = 0;          // openness
   let pos = 0, posTarget = 0;      // wheel rotation, in tabs
-  let activeFilter = "", lastKey = "";
+  let activeFilter = "", lastKey = "", lastSel = -1;
   const wrap = (d) => ((((d + N / 2) % N) + N) % N) - N / 2;
   const place = (el, q, w, h, extra = "") =>
     (el.style.transform = `translate(${(q.x - w / 2).toFixed(2)}px, ${(q.y - h / 2).toFixed(2)}px) rotate(${q.a.toFixed(4)}rad) ${extra}`);
@@ -84,6 +84,7 @@
     place(clock, at(L / 2 - 22), clock.offsetWidth, 16);
 
     const sel = ((Math.round(pos) % N) + N) % N;
+    if (sel !== lastSel) { if (lastSel >= 0) tick(); lastSel = sel; }
     items.forEach((el, i) => {
       const s = wrap(i - pos) * SPACING;
       const vis = Math.max(0, Math.min(1, (LIMIT - Math.abs(s)) / 36));
@@ -162,8 +163,8 @@
     if (e.key === "ArrowLeft") posTarget = Math.round(posTarget) - 1;
   });
 
-  const tick = () => (clock.textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
-  tick(); setInterval(tick, 10_000);
+  const updateClock = () => (clock.textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
+  updateClock(); setInterval(updateClock, 10_000);
   document.fonts.ready.then(() => { lastKey = ""; draw(); });
   loop();
 })();

@@ -69,6 +69,7 @@
     pie.classList.toggle("hovering", i >= 0);
     hubLabel.textContent = i >= 0 ? TABS[i] : "EK";
     if (i < 0) return;
+    tick();
     navigator.vibrate?.(6);
   }
 
@@ -91,6 +92,7 @@
     const el = items[i];
     el.classList.remove("chosen"); el.offsetWidth; el.classList.add("chosen");
     window.wheelbar?.goTo(TABS[i]);
+    tick(true);
     navigator.vibrate?.(12);
     setTimeout(hide, 200);
   }
