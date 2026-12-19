@@ -1,5 +1,5 @@
 (() => {
-  const TABS = ["Home", "About", "Experience", "Projects", "Resume", "Contact"];
+  const TABS = window.TABS;
   const N = TABS.length, STEP = 360 / N;
   const S = 300, C = S / 2, RO = 120, RI = 44, MID = (RO + RI) / 2;
 

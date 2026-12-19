@@ -1,4 +1,8 @@
 // section copy, rendered under the title when a tab is chosen
+// tabs shown in the top links and the pie; the first is the landing page.
+// Parked for now: "Home", "About", "Projects", "Resume"
+window.TABS = ["Experience", "Contact"];
+
 window.SECTIONS = {
   Home: `<p class="sub">Computer Science at Carnegie Mellon University</p>`,
 

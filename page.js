@@ -71,8 +71,10 @@
     }
   }
 
-  const TABS = ["Home", "About", "Experience", "Projects", "Resume", "Contact"];
+  const TABS = window.TABS, LANDING = TABS[0];
   const stage = title.parentElement, body = document.getElementById("secBody");
+  document.querySelector("a.mark").dataset.tab = LANDING;
+  document.querySelectorAll(".quicknav a").forEach((a) => { if (!TABS.includes(a.dataset.tab)) a.remove(); });
   const navLinks = [...document.querySelectorAll(".quicknav a, a.mark")];
   function swap(el) { el.classList.remove("swap"); el.offsetWidth; el.classList.add("swap"); }
   function show(name) {
@@ -90,12 +92,12 @@
   }
 
   // each tab has its own address (#about, ...) so back, bookmarks and sharing work
-  const fromHash = () => TABS.find((t) => t.toLowerCase() === location.hash.slice(1).toLowerCase()) || "Home";
+  const fromHash = () => TABS.find((t) => t.toLowerCase() === location.hash.slice(1).toLowerCase()) || LANDING;
   let current = "";
   function route(name, push = true) {
     if (name === current) return;
     current = name;
-    if (push) history.pushState(null, "", name === "Home" ? location.pathname + location.search : `#${name.toLowerCase()}`);
+    if (push) history.pushState(null, "", name === LANDING ? location.pathname + location.search : `#${name.toLowerCase()}`);
     show(name);
   }
   addEventListener("tabchange", (e) => route(e.detail.name));
