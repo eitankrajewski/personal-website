@@ -73,36 +73,33 @@
   const syncPill = () => pill.classList.toggle("away", !bar.classList.contains("open") && current !== "home");
 
   // ---------- pages ----------
+  // Experience and Contact live inside the room, so they share the home section
+  const inRoom = ["experience", "contact"], sectionFor = (n) => (inRoom.includes(n) ? "home" : n);
   let current = "";
   function show(name, first) {
     if (name !== current) {
+      const prev = sectionFor(current);
       current = name;
-      document.body.dataset.page = name;
+      document.body.dataset.page = sectionFor(name);
       const a = links[pages.indexOf(name)];
       links.forEach((l) => (l === a ? l.setAttribute("aria-current", "page") : l.removeAttribute("aria-current")));
       moveTo(a, first);
-      sections.forEach((s) => {
-        const on = s.dataset.page === name;
+      if (prev !== sectionFor(name)) sections.forEach((s) => {
+        const on = s.dataset.page === sectionFor(name);
         s.hidden = !on;
         s.classList.remove("in");
         if (on) { s.offsetWidth; s.classList.add("in"); }
       });
       document.title = name === "home" ? "Eitan Krajewski" : `${a.getAttribute("aria-label")} · Eitan Krajewski`;
-      if (!sub()) scrollTo({ top: 0, behavior: "instant" });
+      scrollTo({ top: 0, behavior: "instant" });
     }
     syncPill();
-    const el = sub();
-    if (el) {
-      requestAnimationFrame(() => el.scrollIntoView({ behavior: still || first ? "instant" : "smooth", block: "start" }));
-      el.classList.remove("flash"); el.offsetWidth; el.classList.add("flash");
-    }
   }
   const hash = () => location.hash.slice(1);
-  const sub = () => (/^experience-\d+$/.test(hash()) ? document.getElementById(hash()) : null);
   const fromHash = () => { const p = hash().split("-")[0]; return pages.includes(p) ? p : "home"; };
   function go(href) {
     history.pushState(null, "", href === "#" ? location.pathname : href);
-    show(fromHash());
+    dispatchEvent(new HashChangeEvent("hashchange"));
   }
 
   links.forEach((a) => a.addEventListener("click", (e) => {
@@ -118,6 +115,7 @@
     setOpen(false);
   }));
   addEventListener("popstate", () => show(fromHash()));
+  addEventListener("roomfocus", (e) => show(inRoom.includes(e.detail) ? e.detail : "home"));
   addEventListener("hashchange", () => show(fromHash()));
   addEventListener("resize", () => moveTo(links[pages.indexOf(current)], true));
 

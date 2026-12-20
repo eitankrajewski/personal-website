@@ -239,3 +239,13 @@ body[data-page="home"] { background: #e6e5e2; }
 }
 .cover { background-size: cover; background-position: center; }
 .panel .note { margin: 20px 0 0; font-size: 12px; color: var(--muted); }
+.panel .entries { margin: 18px 0 0; gap: 22px; max-width: none; }
+.panel .entries li { grid-template-columns: 64px 1fr; gap: 14px; padding-top: 14px; border-top: 1px solid rgba(0, 0, 0, .07); border-radius: 0; }
+.panel .entries .when { font-size: 11.5px; padding-top: 3px; }
+.panel .entries h3 { margin: 0; font-family: "Fraunces", serif; font-weight: 400; font-size: 19px; }
+.panel .entries p { margin: 4px 0 0; font-size: 13px; line-height: 1.5; }
+.panel .entries .org { color: var(--muted); font-size: 12px; }
+.panel .lede { margin: 14px 0 0; font-size: 14px; line-height: 1.5; }
+.items.links a { display: grid; gap: 2px; color: inherit; text-decoration: none; transition: transform .3s var(--ease); }
+.items.links a:hover { transform: translateX(4px); }
+.items.links a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 6px; }

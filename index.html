@@ -7,8 +7,21 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Fraunces:opsz,wght@9..144,300;9..144,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preload" as="image" href="assets/aphex.jpg">
+  <link rel="preload" as="image" href="assets/ear.jpg">
+  <link rel="preload" as="image" href="assets/charli.jpg">
+  <link rel="preload" as="image" href="assets/anarchy.jpg">
+  <link rel="preload" as="image" href="assets/tbp1.jpg">
+  <link rel="preload" as="image" href="assets/tbp2.jpg">
+  <link rel="preload" as="image" href="assets/tbp3.jpg">
+  <link rel="preload" as="image" href="assets/exnihilo-body.jpg">
+  <link rel="preload" as="image" href="assets/exnihilo-cap.jpg">
+  <link rel="preload" as="image" href="assets/dvn-body.jpg">
+  <link rel="preload" as="image" href="assets/dvn-cap.jpg">
+  <link rel="preload" as="image" href="assets/vilhelm-body.jpg">
+  <link rel="preload" as="image" href="assets/byredo-body.jpg">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin>
 </head>
 <body>
@@ -25,15 +38,14 @@
     <a href="#experience" data-page="experience" aria-label="Experience" aria-haspopup="true" aria-expanded="false" aria-controls="expMenu">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>
     </a>
-    <a href="#untitled" data-page="untitled" aria-label="Untitled">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.7 4.6 2.8 6.6 8 9-5.2 2.4-7.3 4.4-8 9-.7-4.6-2.8-6.6-8-9 5.2-2.4 7.3-4.4 8-9z"/></svg>
-      <span class="tip">Untitled</span>
+    <a href="#contact" data-page="contact" aria-label="Contact">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+      <span class="tip">Contact</span>
     </a>
 
     <div class="cascade" id="expMenu" aria-label="Experience">
-      <a href="#experience-1"><b>Experience 1</b><small>Role · Organization</small></a>
-      <a href="#experience-2"><b>Experience 2</b><small>Role · Organization</small></a>
-      <a href="#experience-3"><b>Experience 3</b><small>Role · Organization</small></a>
+      <a href="#experience"><b>Lab Intern</b><small>City of Coral Gables · 2024</small></a>
+      <a href="#experience"><b>Lead Volunteer</b><small>Breakthrough Miami · 2023 – 26</small></a>
     </div>
   </nav>
 
@@ -50,6 +62,8 @@
           <button type="button" data-spot="wardrobe">Wardrobe</button>
           <button type="button" data-spot="fragrances">Fragrances</button>
           <button type="button" data-spot="music">Now playing</button>
+          <button type="button" data-spot="experience">Experience</button>
+          <button type="button" data-spot="contact">Contact</button>
         </div>
       </div>
 
@@ -77,33 +91,31 @@
           <li><b>Outcast Blue Extrait</b><small>Ex Nihilo</small></li>
           <li><b>Soie Malaquais</b><small>Dries Van Noten</small></li>
           <li><b>Mango Skin</b><small>Vilhelm Parfumerie</small></li>
-          <li><b>Gypsy Water</b><small>Byredo</small></li>
+          <li><b>Bal d'Afrique</b><small>Byredo</small></li>
+        </ul>
+      </template>
+      <template data-spot="experience">
+        <p class="kicker">Clipped to the wall</p>
+        <h2>Experience</h2>
+        <ol class="entries">
+          <li><span class="when">2024</span><div><h3>Lab Intern</h3><p class="org">City of Coral Gables · ArcGIS / Innovation and Technology Lab</p>
+            <p>Modeled city ordinances and resolutions as ontologies in Stanford's Protégé (100+ classes, relationships and properties), and built semantic search over city resources with vector embeddings.</p></div></li>
+          <li><span class="when">2023 – 26</span><div><h3>Lead Volunteer</h3><p class="org">Breakthrough Miami</p>
+            <p>Created and taught a bi-weekly Computer Science &amp; Robotics elective with VEX GO kits for 10+ students, and led 7th-grade STEM instruction for 50+ students through project-based learning.</p></div></li>
+        </ol>
+      </template>
+      <template data-spot="contact">
+        <p class="kicker">On the table</p>
+        <h2>Contact</h2>
+        <p class="lede">Open to internships, research and interesting projects.</p>
+        <ul class="items links">
+          <li><a href="mailto:ekrajews@andrew.cmu.edu"><b>Email</b><small>ekrajews@andrew.cmu.edu</small></a></li>
+          <li><a href="https://github.com/eitankrajewski" target="_blank" rel="noopener"><b>GitHub ↗</b><small>github.com/eitankrajewski</small></a></li>
         </ul>
       </template>
     </section>
 
-    <section data-page="experience" hidden>
-      <h1>Experience</h1>
-      <ol class="entries">
-        <li id="experience-1">
-          <span class="when">Year – Year</span>
-          <div><h2>Experience 1</h2><p class="org">Role · Organization</p><p>Placeholder description of what you did and what came of it.</p></div>
-        </li>
-        <li id="experience-2">
-          <span class="when">Year – Year</span>
-          <div><h2>Experience 2</h2><p class="org">Role · Organization</p><p>Placeholder description of what you did and what came of it.</p></div>
-        </li>
-        <li id="experience-3">
-          <span class="when">Year – Year</span>
-          <div><h2>Experience 3</h2><p class="org">Role · Organization</p><p>Placeholder description of what you did and what came of it.</p></div>
-        </li>
-      </ol>
-    </section>
 
-    <section data-page="untitled" hidden>
-      <h1>Untitled</h1>
-      <p class="sub">Placeholder page, name to come.</p>
-    </section>
   </main>
 
   <script type="importmap">
@@ -112,7 +124,7 @@
       "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
     } }
   </script>
-  <script src="nav.js?v=6"></script>
-  <script type="module" src="room.js?v=21"></script>
+  <script src="nav.js?v=7"></script>
+  <script type="module" src="room.js?v=22"></script>
 </body>
 </html>
