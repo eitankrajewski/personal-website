@@ -20,62 +20,88 @@ body { min-height: 100vh; background: #efeff0; overflow-x: hidden; }
 @keyframes drift2 { to { transform: translate(10vw, 8vw) scale(.9); } }
 @keyframes drift3 { to { transform: translate(12vw, -8vw) scale(1.08); } }
 
-/* ---------- taskbar ---------- */
-.taskbar {
-  position: fixed; top: 22px; right: 24px; z-index: 10;
-  display: flex; gap: 2px; padding: 5px;
+/* ---------- sidebar ---------- */
+.sidebar {
+  position: fixed; right: 24px; top: 50%; z-index: 10;
+  display: flex; flex-direction: column; gap: 6px; padding: 6px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, .42);
+  background: rgba(255, 255, 255, .4);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .95),
+    inset 1px 0 0 rgba(255, 255, 255, .6),
     inset 0 -1px 0 rgba(0, 0, 0, .05),
-    inset 0 0 0 1px rgba(255, 255, 255, .5),
+    inset 0 0 0 1px rgba(255, 255, 255, .45),
     0 1px 2px rgba(0, 0, 0, .06),
-    0 8px 24px -6px rgba(0, 0, 0, .16),
-    0 24px 48px -18px rgba(0, 0, 0, .2);
+    0 10px 28px -6px rgba(0, 0, 0, .18),
+    0 30px 60px -20px rgba(0, 0, 0, .24);
   isolation: isolate;
+  transform: translateY(-50%);
   transition: transform .5s var(--ease);
-  animation: arrive 1s var(--ease) both;
+  animation: arrive 1.1s var(--ease) both;
 }
-.taskbar:active { transform: scale(.985); }
-@keyframes arrive { from { opacity: 0; transform: translateY(-10px) scale(.96); filter: blur(6px); } }
+.sidebar:active { transform: translateY(-50%) scale(.98); }
+@keyframes arrive { from { opacity: 0; transform: translate(16px, -50%) scale(.94); filter: blur(8px); } }
 
 .tb-fx, .tb-glare { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
-.tb-fx {
-  z-index: -2;
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-}
+.tb-fx { z-index: -2; backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); }
 /* soft light that follows the pointer across the glass */
 .tb-glare {
   z-index: -1; opacity: 0; transition: opacity .4s var(--ease);
-  background: radial-gradient(120px 60px at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, .7), transparent 70%);
+  background: radial-gradient(60px 90px at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .8), transparent 70%);
 }
-.taskbar:hover .tb-glare { opacity: 1; }
+.sidebar:hover .tb-glare { opacity: 1; }
 
-.taskbar a {
+.sidebar a {
   position: relative; z-index: 1;
-  padding: 8px 16px; border-radius: 999px;
-  font-size: 13px; font-weight: 450; letter-spacing: -.005em;
-  color: var(--muted); text-decoration: none;
+  width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center;
+  color: #77777c; text-decoration: none;
   transition: color .35s var(--ease);
   -webkit-tap-highlight-color: transparent;
 }
-.taskbar a:hover { color: var(--ink); }
-.taskbar a[aria-current="page"] { color: var(--ink); }
-.taskbar a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.sidebar svg {
+  width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6;
+  stroke-linecap: round; stroke-linejoin: round;
+  transition: transform .5s var(--ease);
+}
+.sidebar a:hover, .sidebar a[aria-current="page"] { color: var(--ink); }
+.sidebar a:hover svg { transform: scale(1.08); }
+.sidebar a:active svg { transform: scale(.92); }
+.sidebar a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-/* the active marker: a drop of glass that stretches as it travels */
+/* label slides out to the left as a small glass chip */
+.tip {
+  position: absolute; right: calc(100% + 18px); top: 50%;
+  padding: 6px 12px; border-radius: 999px; white-space: nowrap;
+  font-size: 12.5px; font-weight: 450; color: var(--ink);
+  background: rgba(255, 255, 255, .55);
+  backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: inset 0 1px 0 #fff, 0 6px 18px -6px rgba(0, 0, 0, .2);
+  opacity: 0; pointer-events: none;
+  transform: translate(10px, -50%) scale(.96); filter: blur(4px);
+  transition: opacity .35s var(--ease), transform .5s var(--ease), filter .35s var(--ease);
+}
+.sidebar a:hover .tip, .sidebar a:focus-visible .tip { opacity: 1; transform: translate(0, -50%); filter: none; }
+
+/* the active marker: a drop of glass that stretches as it travels and thins while stretched */
 .tb-pill {
-  position: absolute; top: 5px; bottom: 5px; left: 0; width: 0;
+  position: absolute; left: 6px; right: 6px; top: 0; height: 0;
   border-radius: 999px; z-index: 0;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .7));
+  background: linear-gradient(160deg, #fff, rgba(255, 255, 255, .72));
   box-shadow:
     inset 0 1px 0 #fff,
-    inset 0 -1px 1px rgba(0, 0, 0, .04),
-    0 1px 2px rgba(0, 0, 0, .08),
-    0 4px 12px -4px rgba(0, 0, 0, .18);
-  will-change: transform, width;
+    inset 0 -2px 3px rgba(0, 0, 0, .05),
+    0 1px 2px rgba(0, 0, 0, .1),
+    0 6px 16px -4px rgba(0, 0, 0, .22);
+  will-change: transform, height;
+}
+
+/* a slow pool of light that trails the cursor across the page */
+.ambient b {
+  position: absolute; left: 0; top: 0; width: 520px; height: 520px; margin: -260px 0 0 -260px;
+  border-radius: 50%; filter: blur(70px); opacity: .7;
+  background: radial-gradient(circle, #fff 0%, rgba(255, 255, 255, 0) 70%);
+  will-change: transform;
 }
 
 /* ---------- pages ---------- */
@@ -89,14 +115,14 @@ body { min-height: 100vh; background: #efeff0; overflow-x: hidden; }
 @keyframes flow-in { from { opacity: 0; transform: translateY(14px); filter: blur(10px); } }
 
 @media (max-width: 560px) {
-  .taskbar { top: 14px; right: 50%; transform: translateX(50%); }
-  .taskbar:active { transform: translateX(50%) scale(.985); }
-  .taskbar a { padding: 8px 13px; }
+  .sidebar { right: 12px; padding: 5px; gap: 4px; }
+  .sidebar a { width: 40px; height: 40px; }
+  .tb-pill { left: 5px; right: 5px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .taskbar { background: #fafafa; }
+  .sidebar, .tip { background: #fafafa; }
   .tb-fx { display: none; }
 }
