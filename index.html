@@ -7,7 +7,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Fraunces:opsz,wght@9..144,300;9..144,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin>
 </head>
 <body>
   <div class="ambient" aria-hidden="true"><i></i><i></i><i></i><b id="glow"></b></div>
@@ -38,6 +40,7 @@
   <main class="page" id="page" tabindex="-1">
     <section data-page="home" class="home">
       <div class="room" id="room" aria-hidden="true"></div>
+      <div class="loader" id="loader" aria-hidden="true"><span>Eitan Krajewski</span><i></i></div>
       <div class="room-label" id="roomLabel" aria-hidden="true"></div>
 
       <div class="room-ui">
@@ -120,11 +123,11 @@
 
   <script type="importmap">
     { "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
       "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
     } }
   </script>
   <script src="nav.js?v=6"></script>
-  <script type="module" src="room.js?v=8"></script>
+  <script type="module" src="room.js?v=13"></script>
 </body>
 </html>
