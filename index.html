@@ -7,47 +7,64 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Fraunces:opsz,wght@9..144,300;9..144,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
-  <svg class="defs" width="0" height="0" aria-hidden="true"><defs></defs></svg>
-
   <div class="ambient" aria-hidden="true"><i></i><i></i><i></i><b id="glow"></b></div>
 
-  <nav class="sidebar" id="taskbar" aria-label="Main">
-    <span class="tb-fx" aria-hidden="true"></span>
-    <span class="tb-glare" aria-hidden="true"></span>
-    <span class="tb-pill" id="pill" aria-hidden="true"></span>
+  <nav class="sidebar" id="sidebar" aria-label="Main">
+    <span class="sb-bg" aria-hidden="true"><span class="sb-glare"></span></span>
+    <span class="sb-pill" id="pill" aria-hidden="true"></span>
+
     <a href="#" data-page="home" aria-label="Home">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
       <span class="tip">Home</span>
     </a>
-    <a href="#experience" data-page="experience" aria-label="Experience">
+    <a href="#experience" data-page="experience" aria-label="Experience" aria-haspopup="true" aria-expanded="false" aria-controls="expMenu">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>
-      <span class="tip">Experience</span>
     </a>
     <a href="#untitled" data-page="untitled" aria-label="Untitled">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.7 4.6 2.8 6.6 8 9-5.2 2.4-7.3 4.4-8 9-.7-4.6-2.8-6.6-8-9 5.2-2.4 7.3-4.4 8-9z"/></svg>
       <span class="tip">Untitled</span>
     </a>
+
+    <div class="cascade" id="expMenu" aria-label="Experience">
+      <a href="#experience-1"><b>Experience 1</b><small>Role · Organization</small></a>
+      <a href="#experience-2"><b>Experience 2</b><small>Role · Organization</small></a>
+      <a href="#experience-3"><b>Experience 3</b><small>Role · Organization</small></a>
+    </div>
   </nav>
 
   <main class="page" id="page" tabindex="-1">
     <section data-page="home">
       <h1>Eitan Krajewski</h1>
-      <p>Home placeholder.</p>
+      <p class="sub">Home placeholder.</p>
     </section>
+
     <section data-page="experience" hidden>
       <h1>Experience</h1>
-      <p>Experience placeholder.</p>
+      <ol class="entries">
+        <li id="experience-1">
+          <span class="when">Year – Year</span>
+          <div><h2>Experience 1</h2><p class="org">Role · Organization</p><p>Placeholder description of what you did and what came of it.</p></div>
+        </li>
+        <li id="experience-2">
+          <span class="when">Year – Year</span>
+          <div><h2>Experience 2</h2><p class="org">Role · Organization</p><p>Placeholder description of what you did and what came of it.</p></div>
+        </li>
+        <li id="experience-3">
+          <span class="when">Year – Year</span>
+          <div><h2>Experience 3</h2><p class="org">Role · Organization</p><p>Placeholder description of what you did and what came of it.</p></div>
+        </li>
+      </ol>
     </section>
+
     <section data-page="untitled" hidden>
       <h1>Untitled</h1>
-      <p>Placeholder page, name to come.</p>
+      <p class="sub">Placeholder page, name to come.</p>
     </section>
   </main>
 
-  <script src="glass.js?v=4"></script>
-  <script src="nav.js?v=4"></script>
+  <script src="nav.js?v=5"></script>
 </body>
 </html>
