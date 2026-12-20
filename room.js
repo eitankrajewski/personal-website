@@ -200,9 +200,12 @@ const steelM = std({ color: "#1c1c1e", metalness: 0.75, roughness: 0.42 });
 const recessM = std({ color: "#2a2927", roughness: 0.95 });
 
 // ---------- photos: album covers, book covers, fragrance labels (small local jpgs, fetched in parallel) ----------
+// canvas text uses the same faces as the page (see --display / --ui in styles.css)
+const css = getComputedStyle(document.documentElement), cv = (n) => css.getPropertyValue(n).trim();
+const UI = cv("--ui"), DFONT = (px) => `${cv("--display-style")} ${cv("--display-weight")} ${px}px ${cv("--display")}`;
 const loadImg = (n) => new Promise((res) => { const i = new Image(); i.onload = () => res([n, i]); i.onerror = () => res([n, null]); i.src = `assets/${n}.jpg`; });
 const [, IMG] = await Promise.all([
-  Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 1200))]),
+  Promise.race([Promise.all([`${DFONT(50)}`, `400 16px ${UI}`, `500 16px ${UI}`].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 1500))]),
   Promise.all(["aphex", "ear", "charli", "anarchy", "tbp1", "tbp2", "tbp3", "exnihilo-body", "exnihilo-cap", "dvn-body", "dvn-cap", "vilhelm-body", "byredo-body"].map(loadImg)).then(Object.fromEntries),
 ]);
 function photo(n) {
@@ -428,8 +431,8 @@ mesh(box(ROOM.x1 - ROOM.x0, 0.025, 0.02, (ROOM.x0 + ROOM.x1) / 2, 0.0125, ZW + 0
     const c = document.createElement("canvas"); c.width = 96; c.height = 640; const g = c.getContext("2d");
     g.fillStyle = bg; g.fillRect(0, 0, 96, 640);
     g.save(); g.translate(48, 320); g.rotate(Math.PI / 2); g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = fg;
-    g.font = "500 32px Geist, sans-serif"; g.fillText(title.toUpperCase(), -50, 0);
-    g.globalAlpha = 0.75; g.font = "400 22px Geist, sans-serif"; g.fillText("CIXIN LIU", 240, 0); g.restore();
+    g.font = `500 32px ${UI}`; g.fillText(title.toUpperCase(), -50, 0);
+    g.globalAlpha = 0.75; g.font = `400 22px ${UI}`; g.fillText("CIXIN LIU", 240, 0); g.restore();
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; return t;
   };
   const pagesM = std({ color: "#efe9dc", roughness: 0.95 });
@@ -510,7 +513,7 @@ const POSTERS = [
   const blank = (w, h, i) => {
     const [c, g] = canvas(256); c.height = Math.round((256 * h) / w);
     g.fillStyle = "#ebe8e2"; g.fillRect(0, 0, 256, c.height); grain(g, 256, 6);
-    g.fillStyle = "rgba(0,0,0,.28)"; g.font = "500 13px Geist, sans-serif"; g.textAlign = "center"; g.fillText(`POSTER ${i + 1}`, 128, c.height / 2);
+    g.fillStyle = "rgba(0,0,0,.28)"; g.font = `500 13px ${UI}`; g.textAlign = "center"; g.fillText(`POSTER ${i + 1}`, 128, c.height / 2);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   };
   POSTERS.forEach(([x, y, w, h, src], i) => {
@@ -525,16 +528,16 @@ const POSTERS = [
   const g = new THREE.Group(); g.position.set(-0.56, 2.98, ZW + 0.008);
   const W = 0.36, H = 0.5, [c, x] = canvas(600); c.height = 834;
   x.fillStyle = "#f5f3ee"; x.fillRect(0, 0, 600, 834); grain(x, 600, 5);
-  x.fillStyle = "#111"; x.font = "300 50px Fraunces, serif"; x.fillText("Experience", 52, 120);
-  x.fillStyle = "#77746e"; x.font = "500 15px Geist, sans-serif"; x.fillText("EITAN KRAJEWSKI", 54, 64);
+  x.fillStyle = "#111"; x.font = DFONT(50); x.fillText("Experience", 52, 120);
+  x.fillStyle = "#77746e"; x.font = `500 15px ${UI}`; x.fillText("EITAN KRAJEWSKI", 54, 64);
   x.fillRect(52, 150, 496, 1.5);
   const wrap = (txt, X, Y, w, lh) => { let line = ""; for (const word of txt.split(" ")) { const t = line ? line + " " + word : word; if (x.measureText(t).width > w) { x.fillText(line, X, Y); Y += lh; line = word; } else line = t; } x.fillText(line, X, Y); return Y + lh; };
   let Y = 214;
   for (const e of EXPERIENCE) {
-    x.fillStyle = "#77746e"; x.font = "400 16px Geist, sans-serif"; x.fillText(e.when, 52, Y);
-    x.fillStyle = "#111"; x.font = "400 30px Fraunces, serif"; x.fillText(e.role, 160, Y + 4);
-    x.fillStyle = "#55524d"; x.font = "500 15px Geist, sans-serif"; Y = wrap(e.org, 160, Y + 36, 388, 22);
-    x.fillStyle = "#3a3835"; x.font = "400 16px Geist, sans-serif"; Y = wrap(e.text, 160, Y + 8, 388, 25) + 46;
+    x.fillStyle = "#77746e"; x.font = `400 16px ${UI}`; x.fillText(e.when, 52, Y);
+    x.fillStyle = "#111"; x.font = DFONT(30); x.fillText(e.role, 160, Y + 4);
+    x.fillStyle = "#55524d"; x.font = `500 15px ${UI}`; Y = wrap(e.org, 160, Y + 36, 388, 22);
+    x.fillStyle = "#3a3835"; x.font = `400 16px ${UI}`; Y = wrap(e.text, 160, Y + 8, 388, 25) + 46;
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
   const sheet = mesh(new THREE.PlaneGeometry(W, H).translate(0, -H / 2, 0.004), std({ map: t, roughness: 0.85 }), g, { cast: false });
@@ -752,8 +755,8 @@ let screenTex, screenCtx;
   // amp module with silk-screened controls
   const c = document.createElement("canvas"); c.width = 256; c.height = 300; const x = c.getContext("2d");
   x.fillStyle = "#121213"; x.fillRect(0, 0, 256, 300);
-  x.fillStyle = "#d8d8d8"; x.textAlign = "center"; x.font = "500 22px Geist, sans-serif"; x.fillText("E K", 128, 120);
-  x.font = "500 11px Geist, sans-serif"; ["VOLUME", "BASS", "TREBLE"].forEach((s, i) => x.fillText(s, 52 + i * 76, 214));
+  x.fillStyle = "#d8d8d8"; x.textAlign = "center"; x.font = `500 22px ${UI}`; x.fillText("E K", 128, 120);
+  x.font = `500 11px ${UI}`; ["VOLUME", "BASS", "TREBLE"].forEach((s, i) => x.fillText(s, 52 + i * 76, 214));
   const ampTex = new THREE.CanvasTexture(c); ampTex.colorSpace = THREE.SRGBColorSpace; ampTex.anisotropy = maxAniso;
   const amp = mesh(new THREE.BoxGeometry(0.17, 0.2, 0.06), [ringM, ringM, ringM, ringM, std({ map: ampTex, roughness: 0.6 }), ringM], S);
   amp.position.set(-0.19, cy - 0.1, zf - 0.03);
@@ -854,11 +857,11 @@ function drawScreen(t) {
   x.fillStyle = "rgba(255,255,255,0.6)"; x.beginPath(); x.roundRect(0, 0, W, H, 22); x.fill();
   x.save(); x.beginPath(); x.roundRect(28, 40, 120, 120, 14); x.clip();
   x.globalAlpha = changing ? 0.35 : 1; x.drawImage(a.canvas, 28, 40, 120, 120); x.restore();
-  x.fillStyle = "#6b6b70"; x.font = "500 17px Geist, sans-serif"; x.fillText(changing ? "CHANGING DISC" : `NOW PLAYING · DISC ${playing + 1}`, 172, 62);
-  let fs = 32; x.font = `500 ${fs}px Geist, sans-serif`;
-  while (x.measureText(a.title).width > 312 && fs > 18) x.font = `500 ${--fs}px Geist, sans-serif`;
+  x.fillStyle = "#6b6b70"; x.font = `500 17px ${UI}`; x.fillText(changing ? "CHANGING DISC" : `NOW PLAYING · DISC ${playing + 1}`, 172, 62);
+  let fs = 32; x.font = `500 ${fs}px ${UI}`;
+  while (x.measureText(a.title).width > 312 && fs > 18) x.font = `500 ${--fs}px ${UI}`;
   x.fillStyle = "#111113"; x.fillText(a.title, 172, 108);
-  x.fillStyle = "#6b6b70"; x.font = "400 24px Geist, sans-serif"; x.fillText(a.artist, 172, 142);
+  x.fillStyle = "#6b6b70"; x.font = `400 24px ${UI}`; x.fillText(a.artist, 172, 142);
   const amp = changing ? 0.12 : 1;
   for (let i = 0; i < 24; i++) {
     const h = 6 + (Math.sin(t * 3.1 + i * 0.7) * 0.5 + 0.5) * (Math.sin(t * 1.3 + i * 1.9) * 0.5 + 0.5) * 46 * amp;
