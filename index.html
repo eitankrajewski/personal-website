@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Fraunces:opsz,wght@9..144,300;9..144,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <div class="ambient" aria-hidden="true"><i></i><i></i><i></i><b id="glow"></b></div>
@@ -36,9 +36,62 @@
   </nav>
 
   <main class="page" id="page" tabindex="-1">
-    <section data-page="home">
-      <h1>Eitan Krajewski</h1>
-      <p class="sub">Home placeholder.</p>
+    <section data-page="home" class="home">
+      <div class="room" id="room" aria-hidden="true"></div>
+      <div class="room-label" id="roomLabel" aria-hidden="true"></div>
+
+      <div class="room-ui">
+        <h1>Eitan Krajewski</h1>
+        <p class="hint">Hover anything in the room, or pick one below.</p>
+        <div class="chips" role="group" aria-label="In the room">
+          <button type="button" data-spot="wardrobe">Wardrobe</button>
+          <button type="button" data-spot="fragrances">Fragrances</button>
+          <button type="button" data-spot="music">Now playing</button>
+        </div>
+      </div>
+
+      <aside class="panel" id="panel" aria-live="polite" hidden>
+        <button type="button" class="panel-close" id="panelClose" aria-label="Back to the room">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Room</span>
+        </button>
+        <div id="panelBody"></div>
+      </aside>
+
+      <template data-spot="wardrobe">
+        <p class="kicker">On the mannequin</p>
+        <h2>Wardrobe</h2>
+        <ul class="items">
+          <li><b>Piece 1</b><small>Designer · Season</small></li>
+          <li><b>Piece 2</b><small>Designer · Season</small></li>
+          <li><b>Piece 3</b><small>Designer · Season</small></li>
+          <li><b>Piece 4</b><small>Designer · Season</small></li>
+        </ul>
+      </template>
+      <template data-spot="fragrances">
+        <p class="kicker">On the tray</p>
+        <h2>Fragrances</h2>
+        <ul class="items">
+          <li><b>Fragrance 1</b><small>House · Notes</small></li>
+          <li><b>Fragrance 2</b><small>House · Notes</small></li>
+          <li><b>Fragrance 3</b><small>House · Notes</small></li>
+          <li><b>Fragrance 4</b><small>House · Notes</small></li>
+        </ul>
+      </template>
+      <template data-spot="music">
+        <p class="kicker">On the speaker</p>
+        <h2>Now playing</h2>
+        <div class="np">
+          <span class="cover" aria-hidden="true"></span>
+          <div><b>Album title</b><small>Artist</small>
+            <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+        </div>
+        <p class="kicker sub2">On rotation</p>
+        <ul class="items">
+          <li><b>Album 2</b><small>Artist</small></li>
+          <li><b>Album 3</b><small>Artist</small></li>
+          <li><b>Album 4</b><small>Artist</small></li>
+        </ul>
+      </template>
     </section>
 
     <section data-page="experience" hidden>
@@ -65,6 +118,13 @@
     </section>
   </main>
 
-  <script src="nav.js?v=5"></script>
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    } }
+  </script>
+  <script src="nav.js?v=6"></script>
+  <script type="module" src="room.js?v=8"></script>
 </body>
 </html>

@@ -77,6 +77,7 @@
   function show(name, first) {
     if (name !== current) {
       current = name;
+      document.body.dataset.page = name;
       const a = links[pages.indexOf(name)];
       links.forEach((l) => (l === a ? l.setAttribute("aria-current", "page") : l.removeAttribute("aria-current")));
       moveTo(a, first);
