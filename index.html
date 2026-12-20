@@ -6,90 +6,39 @@
   <title>Eitan Krajewski</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Bungee+Shade&family=Monoton&family=Rubik+Glitch&family=Press+Start+2P&family=UnifrakturMaguntia&family=Major+Mono+Display&family=Bodoni+Moda:ital,wght@1,400&family=Syne:wght@800&family=Silkscreen&family=Libre+Barcode+39+Text&family=Rubik+Mono+One&family=Instrument+Serif:ital@1&family=IBM+Plex+Mono:wght@500&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=1797640265" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Fraunces:opsz,wght@9..144,300;9..144,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=2" />
 </head>
 <body>
-  <svg class="defs" aria-hidden="true">
-    <defs>
-      <filter id="tbShadow" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="10" /></filter>
-      <filter id="tbGlow"><feGaussianBlur stdDeviation="2.5" /></filter>
-      <linearGradient id="rimGrad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#fff" stop-opacity=".95" />
-        <stop offset=".55" stop-color="#fff" stop-opacity=".3" />
-        <stop offset="1" stop-color="#fff" stop-opacity=".6" />
-      </linearGradient>
-    </defs>
-  </svg>
+  <svg class="defs" width="0" height="0" aria-hidden="true"><defs></defs></svg>
 
-  <header class="corner tl"><a class="mark" href="#" data-tab="Home">Eitan Krajewski</a></header>
-  <nav class="corner tr quicknav" aria-label="Sections">
-    <a href="#about" data-tab="About">About</a>
-    <a href="#experience" data-tab="Experience">Experience</a>
-    <a href="#projects" data-tab="Projects">Projects</a>
-    <a href="#resume" data-tab="Resume">Resume</a>
-    <a href="#contact" data-tab="Contact">Contact</a>
+  <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <nav class="taskbar" id="taskbar" aria-label="Main">
+    <span class="tb-fx" aria-hidden="true"></span>
+    <span class="tb-glare" aria-hidden="true"></span>
+    <span class="tb-pill" id="pill" aria-hidden="true"></span>
+    <a href="#" data-page="home">Home</a>
+    <a href="#experience" data-page="experience">Experience</a>
+    <a href="#untitled" data-page="untitled">Untitled</a>
   </nav>
 
-  <main class="stage">
-    <h1 class="sec-title" id="secTitle" aria-label="Eitan Krajewski"></h1>
-    <div class="sec-body" id="secBody"></div>
+  <main class="page" id="page" tabindex="-1">
+    <section data-page="home">
+      <h1>Eitan Krajewski</h1>
+      <p>Home placeholder.</p>
+    </section>
+    <section data-page="experience" hidden>
+      <h1>Experience</h1>
+      <p>Experience placeholder.</p>
+    </section>
+    <section data-page="untitled" hidden>
+      <h1>Untitled</h1>
+      <p>Placeholder page, name to come.</p>
+    </section>
   </main>
 
-  <p class="corner bl hint">Right-click anywhere for the quick menu</p>
-
-  <!-- Bottom wheel taskbar, parked for now
-  <nav class="wheelbar" id="bar" aria-label="Main">
-    <svg class="wb-shadow" aria-hidden="true">
-      <mask id="wbOutside" maskUnits="userSpaceOnUse" x="-1000" y="-1000" width="4000" height="3000">
-        <rect x="-1000" y="-1000" width="4000" height="3000" fill="#fff" /><path data-shape fill="#000" />
-      </mask>
-      <g mask="url(#wbOutside)"><path data-shape class="shadow" filter="url(#tbShadow)" /></g>
-    </svg>
-    <span class="wb-fx"></span>
-    <span class="wb-tint"></span>
-    <svg class="wb-rim" aria-hidden="true">
-      <clipPath id="wbClip"><path data-shape /></clipPath>
-      <path data-shape class="glow" clip-path="url(#wbClip)" filter="url(#tbGlow)" />
-      <path data-shape class="rim" />
-      <path data-shape class="hit" id="hit" />
-    </svg>
-
-    <span class="wb-lens" id="lens"></span>
-    <button class="wb-start" id="start" title="Eitan Krajewski">EK</button>
-    <time class="wb-clock" id="clock"></time>
-    <div class="wb-items" id="items" role="tablist" aria-label="Sections"></div>
-  </nav>
-  -->
-
-  <div class="pie" id="pie" aria-hidden="true">
-    <div class="pie-tilt" id="pieTilt">
-      <svg class="pie-shadow">
-        <mask id="pieOutside" maskUnits="userSpaceOnUse" x="-200" y="-200" width="700" height="700">
-          <rect x="-200" y="-200" width="700" height="700" fill="#fff" /><path data-ring fill="#000" fill-rule="evenodd" />
-        </mask>
-        <g mask="url(#pieOutside)"><path data-ring class="shadow" fill-rule="evenodd" filter="url(#tbShadow)" /></g>
-      </svg>
-      <span class="pie-fx"></span>
-      <span class="pie-tint"></span>
-      <svg class="pie-rim">
-        <clipPath id="pieClip"><path data-ring clip-rule="evenodd" /></clipPath>
-        <path data-ring class="glow" clip-path="url(#pieClip)" filter="url(#tbGlow)" />
-        <g id="pieDividers"></g>
-        <g id="pieLensG"><path id="pieLens" class="lens" /></g>
-        <path data-ring class="rim" />
-      </svg>
-      <div id="pieItems"></div>
-      <div class="pie-hub" id="pieHub"><span class="pie-nub"></span><span id="pieHubLabel"></span></div>
-    </div>
-  </div>
-
-  <script src="icons.js?v=1797640265"></script>
-  <script src="glass.js?v=1797640265"></script>
-  <script src="tick.js?v=1797640265"></script>
-  <!-- <script src="app.js?v=1797640265"></script> -->
-  <script src="content.js?v=1797640265"></script>
-  <script src="page.js?v=1797640265"></script>
-  <script src="pie.js?v=1797640265"></script>
+  <script src="glass.js?v=2"></script>
+  <script src="nav.js?v=2"></script>
 </body>
 </html>
