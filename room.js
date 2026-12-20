@@ -549,7 +549,7 @@ const POSTERS = [
 
 // ---------- mannequin: a tall Ann Demeulemeester-style look on a steel disc ----------
 {
-  const g = new THREE.Group(); g.position.set(-1.7, 0, -1.6); g.rotation.y = 0.55; g.scale.setScalar(1.15);
+  const g = new THREE.Group(); g.position.set(-1.6, 0, 0.2); g.rotation.y = 0.75; g.scale.setScalar(1.15);
   mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.05, 72), steelM, g).position.y = 0.025;
   const M = new THREE.Group(); M.position.y = 0.05; M.scale.set(1, 1.22, 1); g.add(M);
   const lathe = (pts, m, sx = 1, sz = 1, p0 = 0, pl = Math.PI * 2) => {
@@ -630,7 +630,7 @@ const POSTERS = [
   mesh(new THREE.CylinderGeometry(0.054, 0.054, 0.025, 32), gloss, M).position.y = 1.75;
   mesh(new THREE.CylinderGeometry(0.026, 0.03, 0.06, 24), gloss, M).position.y = 1.79;
   const fin = mesh(new THREE.SphereGeometry(0.03, 24, 12), gloss, M); fin.position.y = 1.82; fin.scale.y = 0.55;
-  spot("wardrobe", "Wardrobe", g, { pos: [-0.1, 1.85, 1.35], target: [-1.7, 1.35, -1.6] }, [-1.7, 2.7, -1.6]);
+  spot("wardrobe", "Wardrobe", g, { pos: [0.2, 1.85, 2.9], target: [-1.6, 1.35, 0.2] }, [-1.6, 2.7, 0.2]);
 }
 
 // ---------- marble table + tray of fragrances ----------
