@@ -73,8 +73,8 @@
   const syncPill = () => pill.classList.toggle("away", !bar.classList.contains("open") && current !== "home");
 
   // ---------- pages ----------
-  // Experience and Contact live inside the room, so they share the home section
-  const inRoom = ["experience", "contact"], sectionFor = (n) => (inRoom.includes(n) ? "home" : n);
+  // Experience, Projects and Contact live on the computer in the room, so they share the home section
+  const inRoom = ["experience", "projects", "contact"], sectionFor = (n) => (inRoom.includes(n) ? "home" : n);
   let current = "";
   function show(name, first) {
     if (name !== current) {

@@ -171,7 +171,23 @@ function marble() {
 }
 
 const tBoard = texture(boardForm()), tCast = texture(castConcrete()), tFloor = texture(polished());
-const tTrav = texture(travertine()), tMarble = texture(marble());
+const tTrav = texture(travertine()), tMarble = texture(marble()), tWood = texture(wood());
+
+// oiled walnut: long wavy grain with a few lighter streaks
+function wood() {
+  const S = 512, [c, g] = canvas(S);
+  g.fillStyle = "#6a4529"; g.fillRect(0, 0, S, S);
+  mottle(g, S, 30, 0.05, 0.2, 0.03, 0.08);
+  for (let i = 0; i < 150; i++) {
+    const y0 = R(-10, S + 10), amp = R(2, 9), f = R(0.004, 0.011), ph = R(0, 6.3);
+    g.strokeStyle = rand() < 0.65 ? `rgba(38,20,8,${R(0.08, 0.32)})` : `rgba(214,160,110,${R(0.05, 0.14)})`;
+    g.lineWidth = R(0.6, 3.2); g.beginPath();
+    for (let x = -8; x <= S + 8; x += 8) g.lineTo(x, y0 + Math.sin(x * f + ph) * amp + Math.sin(x * 0.03 + i) * 1.4);
+    g.stroke();
+  }
+  grain(g, S, 8);
+  return c;
+}
 
 // world-space planar UVs, so texture scale stays continuous across separate blocks
 function planarUV(geo, size) {
@@ -217,10 +233,6 @@ function photo(n) {
   if (!src) { const [c, g] = canvas(8); g.fillStyle = "#8a8a8a"; g.fillRect(0, 0, 8, 8); src = c; }
   const t = new THREE.Texture(src); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; t.needsUpdate = true; return t;
 }
-const EXPERIENCE = [
-  { when: "2024", role: "Lab Intern", org: "City of Coral Gables · ArcGIS / Innovation and Technology Lab", text: "Modeled city ordinances and resolutions as ontologies in Stanford's Protégé (100+ classes, relationships and properties), and built semantic search over city resources with vector embeddings." },
-  { when: "2023 – 26", role: "Lead Volunteer", org: "Breakthrough Miami", text: "Created and taught a bi-weekly Computer Science & Robotics elective with VEX GO kits for 10+ students, and led 7th-grade STEM instruction for 50+ students through project-based learning." },
-];
 const discs = [];
 let motes = null, lid = null;
 const ALBUMS = [
@@ -506,7 +518,15 @@ function spot(key, name, group, view, anchor) {
   lamp(-2.55, 0.9, 0.5, 0.55, 2); lamp(3.95, 0.85, -0.25, 0.55, 1.8); lamp(-0.45, 0.5, ZW + 0.5, 0.45, 1.6);
 }
 
-// ---------- posters hung salon-style, and the Experience page clipped up beside them ----------
+// the whole shelf wall is one hover target
+{
+  const g = new THREE.Group(); g.position.set(-1.55, 0, ZW + 0.2);
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(2.7, 1.45, 0.42), new THREE.MeshBasicMaterial());
+  hit.visible = false; hit.position.y = 1.55; g.add(hit);
+  spot("shelf", "Shelf", g, { pos: [-0.75, 1.7, -0.25], target: [-1.6, 1.5, -3] }, [-1.55, 2.38, ZW + 0.2]);
+}
+
+// ---------- posters hung salon-style ----------
 const POSTERS = [
   // [x, y, w, h, src]; y is the centre, or "lean" to stand it on the floor against the wall. src: an image in assets/, or null for a blank sheet
   [1.52, 3.05, 0.48, 0.68, null], [2.2, 2.98, 0.56, 0.8, null], [2.25, 3.62, 0.36, 0.36, null],
@@ -527,31 +547,6 @@ const POSTERS = [
     mesh(new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0.006), std({ map: src ? photo(src) : blank(w, h, i), roughness: 0.6 }), p, { cast: false });
     for (const [bw, bh, bx, by] of [[w + f * 2, f, 0, h + f / 2], [w + f * 2, f, 0, -f / 2], [f, h, -w / 2 - f / 2, h / 2], [f, h, w / 2 + f / 2, h / 2]]) mesh(box(bw, bh, 0.022, bx, by, 0.004), frameM, p);
   });
-}
-{
-  const g = new THREE.Group(); g.position.set(-0.56, 2.98, ZW + 0.008);
-  const W = 0.36, H = 0.5, [c, x] = canvas(600); c.height = 834;
-  x.fillStyle = "#f5f3ee"; x.fillRect(0, 0, 600, 834); grain(x, 600, 5);
-  x.fillStyle = "#111"; x.font = DFONT(50); x.fillText("Experience", 52, 120);
-  x.fillStyle = "#77746e"; x.font = `500 ${US} 15px ${UI}`; x.fillText("EITAN KRAJEWSKI", 54, 64);
-  x.fillRect(52, 150, 496, 1.5);
-  const wrap = (txt, X, Y, w, lh) => { let line = ""; for (const word of txt.split(" ")) { const t = line ? line + " " + word : word; if (x.measureText(t).width > w) { x.fillText(line, X, Y); Y += lh; line = word; } else line = t; } x.fillText(line, X, Y); return Y + lh; };
-  let Y = 214;
-  for (const e of EXPERIENCE) {
-    x.fillStyle = "#77746e"; x.font = `400 ${US} 16px ${UI}`; x.fillText(e.when, 52, Y);
-    x.fillStyle = "#111"; x.font = DFONT(30); x.fillText(e.role, 160, Y + 4);
-    x.fillStyle = "#55524d"; x.font = `500 ${US} 15px ${UI}`; Y = wrap(e.org, 160, Y + 36, 388, 22);
-    x.fillStyle = "#3a3835"; x.font = `400 ${US} 16px ${UI}`; Y = wrap(e.text, 160, Y + 8, 388, 25) + 46;
-  }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
-  const sheet = mesh(new THREE.PlaneGeometry(W, H).translate(0, -H / 2, 0.004), std({ map: t, roughness: 0.85 }), g, { cast: false });
-  sheet.rotation.z = -0.025;
-  // black binder clip at the top, hung from a steel pin
-  mesh(box(0.08, 0.026, 0.01, 0, -0.008, 0.012), mat({ color: "#0d0d0e", roughness: 0.25, clearcoat: 1 }), g);
-  const wire = mat({ color: "#d8d8dc", metalness: 1, roughness: 0.2 });
-  for (const sx of [-1, 1]) { const l = mesh(new THREE.TorusGeometry(0.016, 0.0016, 6, 24, Math.PI), wire, g); l.position.set(sx * 0.025, 0.004, 0.017); l.rotation.y = Math.PI / 2; }
-  mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.02, 12).rotateX(Math.PI / 2), wire, g).position.set(0, 0.02, 0.006);
-  spot("experience", "Experience", g, { pos: [0.05, 2.6, -0.95], target: [-0.6, 2.7, -3] }, [-0.56, 3.1, ZW]);
 }
 
 // ---------- mannequin: a tall Ann Demeulemeester-style look on a steel disc ----------
@@ -640,13 +635,13 @@ const POSTERS = [
   spot("wardrobe", "Wardrobe", g, { pos: [0.2, 1.85, 2.9], target: [-1.6, 1.35, 0.2] }, [-1.6, 2.7, 0.2]);
 }
 
-// ---------- marble table + tray of fragrances ----------
+// ---------- walnut table with the laptop and the tray of fragrances ----------
 {
   const g = new THREE.Group(); g.position.set(0.3, 0, -0.35);
-  const marbleM = mat({ map: tMarble, roughness: 0.14, clearcoat: 1, clearcoatRoughness: 0.06 });
+  const woodM = mat({ map: tWood, roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.22 });
   const pedPts = [[.26, 0], [.26, .025], [.07, .06], [.045, .38], [.065, .7], [.2, .72]];
   mesh(new THREE.LatheGeometry(pedPts.map(([r, y]) => new THREE.Vector2(r, y)), 64), steelM, g);
-  mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.045, 96), marbleM, g).position.y = 0.7425;
+  mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.045, 96), woodM, g).position.y = 0.7425;
   mesh(new RoundedBoxGeometry(0.66, 0.026, 0.4, 4, 0.012), mat({ color: "#e2e2e5", metalness: 1, roughness: 0.22 }), g).position.y = 0.778;
   mesh(new RoundedBoxGeometry(0.62, 0.02, 0.36, 4, 0.01), mat({ color: "#c9c9cd", metalness: 1, roughness: 0.32 }), g).position.y = 0.784;
 
@@ -685,7 +680,7 @@ const POSTERS = [
     mesh(new THREE.CylinderGeometry(0.012, 0.013, 0.01, 32), clear, b).position.y = h + 0.005;
     mesh(new THREE.CylinderGeometry(0.021, 0.021, 0.016, 48), black, b).position.y = h + 0.018;
     const dome = mesh(new THREE.SphereGeometry(0.021, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), black, b); dome.position.y = h + 0.026; dome.scale.y = 1.05; } }
-  spot("fragrances", "Fragrances", g, { pos: [0.95, 1.22, 0.72], target: [0.28, 0.84, -0.36] }, [0.3, 1.12, -0.35]);
+  spot("fragrances", "Fragrances", g, { pos: [1.12, 1.22, 0.3], target: [0.28, 0.84, -0.36] }, [0.3, 1.12, -0.35]);
   candles(0.78, 0.765, -0.6, 3, 0.06, 0.05, 0.12, 0.026);
 }
 
@@ -790,36 +785,45 @@ function byredoBal(parent, model) {
   });
 }
 
-// ---------- contact: a black desk phone beside the tray, coiled cord spilling onto the marble ----------
+// ---------- laptop on the table: Experience, Projects and Contact live on its screen ----------
+const LAP = { w: 0.3, d: 0.205, sw: 0.272, sh: 0.17 };
+let lapScreen = null;
 {
-  const g = new THREE.Group(); g.position.set(0.22, 0.765, 0.08); g.rotation.y = 0.55; g.scale.setScalar(0.85);
-  const black = mat({ color: "#0c0c0d", roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.08 });
-  const chrome = mat({ color: "#e6e6ea", metalness: 1, roughness: 0.14 });
-  const prof = new THREE.Shape([[-0.075, 0], [0.075, 0], [0.075, 0.02], [-0.075, 0.056]].map(([x, y]) => new THREE.Vector2(x, y)));
-  const base = new THREE.ExtrudeGeometry(prof, { depth: 0.15, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.006, bevelSegments: 3 });
-  base.rotateY(-Math.PI / 2).translate(0.075, 0.006, 0);
-  mesh(base, black, g);
-  const slope = Math.atan(0.036 / 0.15);
-  const keys = new THREE.Group(); keys.position.set(0, 0.044, 0.035); keys.rotation.x = slope; g.add(keys);
-  const keyGeo = new RoundedBoxGeometry(0.016, 0.005, 0.011, 2, 0.002);
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) mesh(keyGeo, chrome, keys, { cast: false }).position.set((c - 1) * 0.022, 0, (r - 1.5) * 0.015);
-  // cradle and handset
-  for (const sx of [-1, 1]) mesh(new THREE.BoxGeometry(0.012, 0.02, 0.03), black, g).position.set(sx * 0.05, 0.068, -0.04);
-  const hs = new THREE.Group(); hs.position.set(0, 0.092, -0.04); g.add(hs);
-  const grip = mesh(new THREE.CapsuleGeometry(0.013, 0.13, 8, 20), black, hs); grip.rotation.z = Math.PI / 2;
-  for (const sx of [-1, 1]) {
-    mesh(new THREE.CylinderGeometry(0.024, 0.02, 0.026, 40), black, hs).position.set(sx * 0.082, -0.008, 0);
-    mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.002, 32), chrome, hs, { cast: false }).position.set(sx * 0.082, -0.0215, 0);
+  const g = new THREE.Group(); g.position.set(0.2, 0.765, 0.06); g.rotation.y = 0.72;
+  const alu = std({ color: "#c7c8cb", metalness: 0.9, roughness: 0.34 });
+  mesh(new RoundedBoxGeometry(LAP.w, 0.011, LAP.d, 3, 0.004), alu, g).position.y = 0.0055;
+  // keyboard and trackpad
+  const [kc, kx] = canvas(512); kc.height = 200;
+  kx.fillStyle = "#b9babd"; kx.fillRect(0, 0, 512, 200);
+  kx.fillStyle = "#1a1a1c";
+  for (let r = 0; r < 5; r++) for (let k = 0; k < 14; k++) { kx.beginPath(); kx.roundRect(8 + k * 35.5, 8 + r * 37, 31, 32, 4); kx.fill(); }
+  const kt = new THREE.CanvasTexture(kc); kt.colorSpace = THREE.SRGBColorSpace; kt.anisotropy = maxAniso;
+  mesh(new THREE.PlaneGeometry(0.262, 0.102).rotateX(-Math.PI / 2), std({ map: kt, metalness: 0.5, roughness: 0.5 }), g, { cast: false }).position.set(0, 0.0112, -0.042);
+  mesh(new THREE.PlaneGeometry(0.115, 0.068).rotateX(-Math.PI / 2), std({ color: "#bdbec1", metalness: 0.8, roughness: 0.22 }), g, { cast: false }).position.set(0, 0.0112, 0.058);
+  // lid, hinged at the back and leaning slightly away
+  const lidG = new THREE.Group(); lidG.position.set(0, 0.011, -LAP.d / 2 + 0.004); lidG.rotation.x = -0.24; g.add(lidG);
+  mesh(new RoundedBoxGeometry(LAP.w, LAP.d, 0.006, 3, 0.0028), alu, lidG).position.set(0, LAP.d / 2, -0.003);
+  mesh(new THREE.PlaneGeometry(LAP.w - 0.008, LAP.d - 0.008), std({ color: "#08080a", roughness: 0.18 }), lidG, { cast: false }).position.set(0, LAP.d / 2, 0.0002);
+  // what the screen shows from across the room; the real, scrollable version takes over once the camera arrives
+  const [sc, sx] = canvas(1024); sc.height = 640;
+  const bg = sx.createLinearGradient(0, 0, 0, 640); bg.addColorStop(0, "#f6f6f5"); bg.addColorStop(1, "#e4e4e3");
+  sx.fillStyle = bg; sx.fillRect(0, 0, 1024, 640);
+  sx.fillStyle = "rgba(0,0,0,.05)"; sx.beginPath(); sx.roundRect(302, 34, 420, 56, 28); sx.fill();
+  sx.fillStyle = "#fff"; sx.beginPath(); sx.roundRect(308, 40, 150, 44, 22); sx.fill();
+  sx.font = `500 ${US} 22px ${UI}`; sx.textAlign = "center";
+  [["Experience", 383, "#111"], ["Projects", 520, "#77777c"], ["Contact", 646, "#77777c"]].forEach(([t, X, c]) => { sx.fillStyle = c; sx.fillText(t, X, 70); });
+  sx.textAlign = "left"; sx.fillStyle = "#111"; sx.font = DFONT(64); sx.fillText("Experience", 90, 210);
+  for (let i = 0; i < 2; i++) {
+    const Y = 260 + i * 170;
+    sx.fillStyle = "rgba(255,255,255,.85)"; sx.beginPath(); sx.roundRect(90, Y, 844, 146, 22); sx.fill();
+    sx.fillStyle = "#111"; sx.font = `500 ${US} 28px ${UI}`; sx.fillText(["Lab Intern", "Programming Captain"][i], 124, Y + 50);
+    sx.fillStyle = "#77777c"; sx.font = `400 ${US} 21px ${UI}`; sx.fillText(["City of Coral Gables", "FIRST Robotics Team 5557"][i], 124, Y + 86);
+    sx.fillStyle = "rgba(0,0,0,.1)"; sx.fillRect(124, Y + 108, 620, 6); sx.fillRect(124, Y + 122, 480, 6);
   }
-  // coiled cord: a helix wound round a curve that loops out across the table
-  const path = new THREE.CatmullRomCurve3([[-0.08, 0.016, 0.03], [-0.14, 0.006, 0.08], [-0.2, 0.006, 0.01], [-0.17, 0.008, -0.07], [-0.1, 0.07, -0.04]].map((v) => new THREE.Vector3(...v)));
-  const N = 520, fr = path.computeFrenetFrames(N, false), pts = [];
-  for (let i = 0; i <= N; i++) {
-    const u = i / N, a = u * Math.PI * 2 * 46, p = path.getPointAt(u);
-    pts.push(p.addScaledVector(fr.normals[i], Math.cos(a) * 0.0055).addScaledVector(fr.binormals[i], Math.sin(a) * 0.0055));
-  }
-  mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), N * 2, 0.0014, 5), black, g, { cast: false });
-  spot("contact", "Contact", g, { pos: [0.85, 1.2, 0.95], target: [0.2, 0.8, 0.02] }, [0.22, 0.95, 0.08]);
+  const st = new THREE.CanvasTexture(sc); st.colorSpace = THREE.SRGBColorSpace; st.anisotropy = maxAniso;
+  lapScreen = mesh(new THREE.PlaneGeometry(LAP.sw, LAP.sh), new THREE.MeshBasicMaterial({ map: st, toneMapped: false }), lidG, { cast: false, receive: false });
+  lapScreen.position.set(0, LAP.d / 2 + 0.004, 0.0006);
+  spot("computer", "Experience · Projects · Contact", g, null, [0.2, 1.05, 0.06]);
 }
 
 // ---------- clear speaker on a travertine plinth ----------
@@ -952,12 +956,11 @@ function updateDiscs(t, dt, k) {
 }
 function musicHTML() {
   const a = ALBUMS[playing], next = [1, 2, 3].map((j) => ALBUMS[(playing + j) % ALBUMS.length]);
-  return `<p class="kicker">In the CD player</p><h2>Now playing</h2>
+  return `<h2>Now playing</h2>
     <div class="np"><span class="cover" aria-hidden="true" style="background-image:url(${a.url})"></span>
       <div><b>${a.title}</b><small>${a.artist}</small><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div></div>
-    <p class="kicker sub2">Up next in the changer</p>
-    <ul class="items">${next.map((r) => `<li><b>${r.title}</b><small>${r.artist}</small></li>`).join("")}</ul>
-    <p class="note">A new disc drops in every 15 seconds.</p>`;
+    <p class="kicker sub2">Up next</p>
+    <ul class="items">${next.map((r) => `<li><b>${r.title}</b><small>${r.artist}</small></li>`).join("")}</ul>`;
 }
 
 function drawScreen(t) {
@@ -1018,17 +1021,102 @@ const pointer = new THREE.Vector2(9, 9), sway = new THREE.Vector2(), swayGoal = 
 
 function setGoal(v) { goalPos.set(...v.pos); goalTgt.set(...v.target); if (still) { camPos.copy(goalPos); camTgt.copy(goalTgt); } }
 
-function focus(key, from) {
+// Experience, Projects and Contact are tabs on the laptop screen
+const TABS = ["experience", "projects", "contact"];
+const spotOf = (k) => (TABS.includes(k) ? "computer" : k);
+const scr = document.getElementById("screen"), scrBody = document.getElementById("scrBody"), tabPill = document.getElementById("tabPill");
+const tabBtns = [...scr.querySelectorAll("[role=tab]")], panes = [...scr.querySelectorAll(".pane")];
+let tab = "experience", scrOn = false;
+
+function laptopView() {
+  lapScreen.updateWorldMatrix(true, false);
+  const c = lapScreen.localToWorld(new THREE.Vector3()), n = new THREE.Vector3(0, 0, 1).transformDirection(lapScreen.matrixWorld);
+  const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), fill = innerWidth < 700 ? 1 : 0.84;
+  const d = Math.max(LAP.sh / 2 / tan, LAP.sw / 2 / (tan * camera.aspect)) / fill;
+  return { pos: c.clone().addScaledVector(n, d).toArray(), target: c.toArray() };
+}
+function setTab(t, entry, instant) {
+  const prev = TABS.indexOf(tab), next = TABS.indexOf(t);
+  tab = t;
+  tabBtns.forEach((b) => { const on = b.dataset.tab === t; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
+  panes.forEach((p) => {
+    const on = p.dataset.tab === t;
+    if (on && p.hidden) { p.style.setProperty("--dx", `${(next < prev ? -1 : 1) * 28}px`); p.hidden = false; scrBody.scrollTop = 0; }
+    else if (!on) p.hidden = true;
+  });
+  movePill(instant);
+  if (entry) {
+    const card = scr.querySelectorAll(`#pane-${t} .card`)[entry - 1];
+    if (card) setTimeout(() => { card.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" }); card.classList.remove("flash"); card.offsetWidth; card.classList.add("flash"); }, scrOn ? 0 : 900);
+  }
+  if (focused === "computer") {
+    history.replaceState(null, "", `#${t}`);
+    dispatchEvent(new CustomEvent("roomfocus", { detail: t }));
+  }
+}
+// the tab marker stretches: its leading edge moves first, the trailing edge catches up
+let pillL = 0;
+function movePill(instant) {
+  const b = tabBtns.find((x) => x.dataset.tab === tab), L = b.offsetLeft, Rt = b.offsetLeft + b.offsetWidth;
+  const right = L > pillL, fast = ".32s cubic-bezier(.3,.7,.2,1)", slow = ".62s cubic-bezier(.22,1,.36,1)";
+  tabPill.style.transition = instant || still ? "none" : `left ${right ? slow : fast}, right ${right ? fast : slow}`;
+  tabPill.style.left = `${L}px`; tabPill.style.right = `${b.parentElement.clientWidth - Rt}px`;
+  pillL = L;
+}
+tabBtns.forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
+scr.querySelector("[role=tablist]").addEventListener("keydown", (e) => {
+  if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+  e.preventDefault();
+  const i = (TABS.indexOf(tab) + (e.key === "ArrowRight" ? 1 : -1) + TABS.length) % TABS.length;
+  setTab(TABS[i]); tabBtns[i].focus();
+});
+scr.querySelectorAll(".copy").forEach((b) => b.addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied"; } catch { b.textContent = "Press ⌘C"; }
+  setTimeout(() => (b.textContent = "Copy"), 1600);
+}));
+document.getElementById("screenClose").addEventListener("click", () => unfocus());
+
+const corner = new THREE.Vector3();
+function placeScreen() {
+  if (innerWidth < 700) { scr.removeAttribute("style"); return; }
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+    lapScreen.localToWorld(corner.set((sx * LAP.sw) / 2, (sy * LAP.sh) / 2, 0)).project(camera);
+    const X = ((corner.x + 1) / 2) * innerWidth, Y = ((1 - corner.y) / 2) * innerHeight;
+    x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y);
+  }
+  scr.style.cssText = `left:${x0.toFixed(1)}px;top:${y0.toFixed(1)}px;width:${(x1 - x0).toFixed(1)}px;height:${(y1 - y0).toFixed(1)}px`;
+}
+
+function focus(key, from, entry) {
+  const t = TABS.includes(key) ? key : null;
+  key = spotOf(key);
   focused = key;
-  setGoal(spots[key].view);
   section.classList.add("focused");
+  setHot(null);
+  if (key === "computer") {
+    setGoal(laptopView());
+    panel.classList.remove("on"); panel.hidden = true;
+    const wasHidden = scr.hidden;
+    scr.hidden = false;
+    setTab(t || tab, entry, wasHidden);
+    if (wasHidden) requestAnimationFrame(() => movePill(true));
+    if (from !== "init") history.replaceState(null, "", `#${tab}`);
+    dispatchEvent(new CustomEvent("roomfocus", { detail: tab }));
+    return;
+  }
+  hideScreen();
+  setGoal(spots[key].view);
   panelBody.innerHTML = key === "music" ? musicHTML() : section.querySelector(`template[data-spot="${key}"]`).innerHTML;
   panel.hidden = false;
   requestAnimationFrame(() => panel.classList.add("on"));
-  setHot(null);
   if (from !== "init") history.replaceState(null, "", `#${key}`);
   dispatchEvent(new CustomEvent("roomfocus", { detail: key }));
   document.getElementById("panelClose").focus({ preventScroll: true });
+}
+function hideScreen() {
+  scrOn = false; scr.classList.remove("on");
+  setTimeout(() => { if (focused !== "computer") scr.hidden = true; }, 500);
 }
 function unfocus() {
   if (!focused) return;
@@ -1037,18 +1125,23 @@ function unfocus() {
   setGoal(HOME);
   section.classList.remove("focused");
   panel.classList.remove("on");
-  setTimeout(() => { if (!focused) panel.hidden = true; }, 500);
-  if (spots[location.hash.slice(1)]) history.replaceState(null, "", location.pathname);
+  hideScreen();
+  setTimeout(() => { if (!focused || focused === "computer") panel.hidden = true; }, 500);
+  if (spots[spotOf(location.hash.slice(1).split("-")[0])]) history.replaceState(null, "", location.pathname);
   dispatchEvent(new CustomEvent("roomfocus", { detail: null }));
-  chips.find((c) => c.dataset.spot === key)?.focus({ preventScroll: true });
+  chips.find((c) => c.dataset.spot === (key === "computer" ? tab : key))?.focus({ preventScroll: true });
 }
 document.getElementById("panelClose").addEventListener("click", unfocus);
-const fromNav = () => { const k = location.hash.slice(1); if (spots[k]) { if (k !== focused) focus(k, "nav"); } else if (focused) unfocus(); };
+const fromNav = () => {
+  const [k, n] = location.hash.slice(1).split("-"), s = spotOf(k);
+  if (spots[s]) { if (s !== focused) focus(k, "nav", +n || 0); else if (s === "computer") setTab(k, +n || 0); }
+  else if (focused) unfocus();
+};
 addEventListener("hashchange", fromNav); addEventListener("popstate", fromNav);
 addEventListener("keydown", (e) => { if (e.key === "Escape" && focused) unfocus(); });
 chips.forEach((c) => {
   c.addEventListener("click", () => focus(c.dataset.spot));
-  c.addEventListener("pointerenter", () => setHot(c.dataset.spot));
+  c.addEventListener("pointerenter", () => setHot(spotOf(c.dataset.spot)));
   c.addEventListener("pointerleave", () => setHot(null));
 });
 
@@ -1056,7 +1149,7 @@ function setHot(key) {
   if (key === hot) return;
   hot = key;
   host.classList.toggle("hot", !!key);
-  chips.forEach((c) => c.classList.toggle("hot", c.dataset.spot === key));
+  chips.forEach((c) => c.classList.toggle("hot", spotOf(c.dataset.spot) === key));
   if (key) {
     label.textContent = spots[key].name;
     const p = spots[key].group.position; halo.position.x = p.x; halo.position.z = p.z;
@@ -1093,6 +1186,7 @@ function resize() {
   camera.aspect = w / h;
   camera.fov = w < 700 ? 50 : 34;
   camera.updateProjectionMatrix();
+  if (focused === "computer") { setGoal(laptopView()); movePill(true); }
 }
 addEventListener("resize", resize); resize();
 
@@ -1109,7 +1203,7 @@ function frame() {
   camera.position.copy(camPos).add(v.set(sway.x * 0.45, sway.y * 0.22, -sway.x * 0.3));
   camera.lookAt(camTgt);
   // slide the framing left so the focused object sits beside the panel, not under it
-  const W = innerWidth, wantOff = focused && W > 900 ? Math.min(W * 0.2, 260) : 0;
+  const W = innerWidth, wantOff = focused && focused !== "computer" && W > 900 ? Math.min(W * 0.2, 260) : 0;
   viewOff += (wantOff - viewOff) * k;
   if (Math.abs(viewOff) > 0.5) camera.setViewOffset(W, innerHeight, viewOff, 0, W, innerHeight);
   else if (camera.view?.enabled) camera.clearViewOffset();
@@ -1131,18 +1225,25 @@ function frame() {
     v.copy(spots[hot].anchor).project(camera);
     label.style.transform = `translate(${((v.x + 1) / 2) * innerWidth}px, ${((1 - v.y) / 2) * innerHeight}px)`;
   }
+  if (focused === "computer") {
+    placeScreen();
+    if (!scrOn && camPos.distanceTo(goalPos) < 0.04 && Math.abs(viewOff) < 1) {
+      scrOn = true; scr.classList.add("on");
+      tabBtns.find((b) => b.dataset.tab === tab).focus({ preventScroll: true, focusVisible: false });
+    }
+  }
   renderer.render(scene, camera);
 }
 function loop() { requestAnimationFrame(loop); if (!section.hidden) frame(); }
 
 // compile shaders and paint one frame before revealing, so the first thing you see is interactive
-const initial = location.hash.slice(1);
+const [initial, initialEntry] = location.hash.slice(1).split("-");
 camera.position.copy(camPos); camera.lookAt(camTgt);
 (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve()).then(() => {
   frame();
   host.classList.add("ready");
   loader?.classList.add("done");
   setTimeout(() => loader?.remove(), 900);
-  if (spots[initial]) { document.body.dataset.page = "home"; focus(initial, "init"); }
+  if (spots[spotOf(initial)]) { document.body.dataset.page = "home"; focus(initial, "init", +initialEntry || 0); }
   loop();
 });
