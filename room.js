@@ -210,7 +210,7 @@ const gltf = new GLTFLoader(), loadModel = (n) => gltf.loadAsync(`assets/models/
 const [, IMG, MODELS] = await Promise.all([
   Promise.race([Promise.all([`${DFONT(50)}`, `400 ${US} 16px ${UI}`, `500 ${US} 16px ${UI}`, `400 60px "Bodoni Moda"`].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 1500))]),
   Promise.all(["aphex", "ear", "charli", "anarchy", "tbp1", "tbp2", "tbp3", "exnihilo-body", "exnihilo-cap", "dvn-body", "dvn-cap", "vilhelm-body", "byredo-body"].map(loadImg)).then(Object.fromEntries),
-  Promise.all(["outcast-blue"].map(loadModel)).then(Object.fromEntries),
+  Promise.all(["outcast-blue", "dvn-soie", "vilhelm-mango", "byredo-bal"].map(loadModel)).then(Object.fromEntries),
 ]);
 function photo(n) {
   let src = IMG[n];
@@ -668,20 +668,23 @@ const POSTERS = [
     mesh(new THREE.BoxGeometry(0.041, 0.002, 0.032), gold, b).position.y = h + 0.052; } }
   // Dries Van Noten, Soie Malaquais: oxblood glass over a blue-and-white porcelain base, silver cap
   { const b = bottle(-0.075, -0.065, 0.5), h = 0.112, f = face("dvn-body");
+    if (MODELS["dvn-soie"]) dvnSoie(b, MODELS["dvn-soie"]); else {
     body(b, 0.058, h, 0.04, f, f);
     const capM = face("dvn-cap", { metalness: 0.8, roughness: 0.28 });
-    body(b, 0.03, 0.036, 0.03, capM, capM, h); }
+    body(b, 0.03, 0.036, 0.03, capM, capM, h); } }
   // Vilhelm Parfumerie, Mango Skin: low, wide, wave-cut glass with a saffron cap
   { const b = bottle(0.085, -0.06, 0.5), h = 0.045;
+    if (MODELS["vilhelm-mango"]) vilhelmMango(b, MODELS["vilhelm-mango"]); else {
     body(b, 0.112, h, 0.046, face("vilhelm-body"), mat({ color: "#efe3c4", roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.8 }));
     mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.006, 32), silver, b).position.y = h + 0.003;
-    mesh(new THREE.CylinderGeometry(0.0205, 0.0205, 0.044, 48), mat({ color: "#f0a516", roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.1 }), b).position.y = h + 0.028; }
+    mesh(new THREE.CylinderGeometry(0.0205, 0.0205, 0.044, 48), mat({ color: "#f0a516", roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.1 }), b).position.y = h + 0.028; } }
   // Byredo, Bal d'Afrique: squat clear glass, white label, black dome cap
   { const b = bottle(0.215, 0.07, 0.5), h = 0.052;
+    if (MODELS["byredo-bal"]) byredoBal(b, MODELS["byredo-bal"]); else {
     body(b, 0.062, h, 0.05, face("byredo-body"), clear);
     mesh(new THREE.CylinderGeometry(0.012, 0.013, 0.01, 32), clear, b).position.y = h + 0.005;
     mesh(new THREE.CylinderGeometry(0.021, 0.021, 0.016, 48), black, b).position.y = h + 0.018;
-    const dome = mesh(new THREE.SphereGeometry(0.021, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), black, b); dome.position.y = h + 0.026; dome.scale.y = 1.05; }
+    const dome = mesh(new THREE.SphereGeometry(0.021, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), black, b); dome.position.y = h + 0.026; dome.scale.y = 1.05; } }
   spot("fragrances", "Fragrances", g, { pos: [0.95, 1.22, 0.72], target: [0.28, 0.84, -0.36] }, [0.3, 1.12, -0.35]);
   candles(0.78, 0.765, -0.6, 3, 0.06, 0.05, 0.12, 0.026);
 }
@@ -714,9 +717,77 @@ function outcastBlue(parent, model) {
     "gold-cap": mat({ color: goldC, metalness: 1, roughness: 0.24, bumpMap: capBump, bumpScale: 2.2, envMapIntensity: 1.4 }),
     label: mat({ color: "#e6cd96", metalness: 0.55, roughness: 0.3, emissive: "#4a3814", alphaMap: labelA, alphaTest: 0.4 }),
   };
+  dress(parent, model, M);
+}
+
+// swap a Blender model's placeholder materials for the ones named in M; printed labels don't cast shadows
+function dress(parent, model, M) {
   const m = model.clone();
-  m.traverse((o) => { if (!o.isMesh) return; o.material = M[o.material.name] || o.material; o.castShadow = o.material !== M.label; o.receiveShadow = true; });
+  m.traverse((o) => { if (!o.isMesh) return; const n = o.material.name; o.material = M[n] || o.material; o.castShadow = !/label|paper/.test(n); o.receiveShadow = true; });
   parent.add(m);
+}
+// a canvas texture read top-down, matching the UVs the Blender scripts write
+function flatTex(c, color = true) {
+  const t = new THREE.CanvasTexture(c); t.flipY = false; t.anisotropy = maxAniso; t.wrapS = THREE.RepeatWrapping;
+  if (color) t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+function labelFont(w, px, track = 0) { return [`${w} ${US} ${px}px ${UI}`, `${track}px`]; }
+function letter(x, t, X, Y, font, fill) { x.font = font[0]; x.letterSpacing = font[1]; x.fillStyle = fill; x.fillText(t, X + parseFloat(font[1]) / 2, Y); }
+
+// ---------- Soie Malaquais: porcelain sleeve from the photo, oxblood glass, engraved silver ----------
+function dvnSoie(parent, model) {
+  const src = IMG["dvn-body"];
+  const [pc, px] = canvas(512);
+  if (src) px.drawImage(src, 0, src.height * 0.52, src.width, src.height * 0.48, 0, 0, 512, 512); else { px.fillStyle = "#e9eef5"; px.fillRect(0, 0, 512, 512); }
+  const [ec, ex] = canvas(1024); ec.height = 128;
+  ex.fillStyle = "#fff"; ex.fillRect(0, 0, 1024, 128); ex.textAlign = "center"; ex.textBaseline = "middle";
+  for (const u of [0, 256, 512, 768, 1024]) letter(ex, "DRIES VAN NOTEN", u, 92, labelFont(500, 26, 5), "#000");
+  const silver = { color: "#dadade", metalness: 1, envMapIntensity: 1.3 };
+  dress(parent, model, {
+    porcelain: mat({ map: flatTex(pc), roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.04 }),
+    "red-glass": mat({ color: "#e0485e", transmission: 1, thickness: 0.03, attenuationColor: "#8a1024", attenuationDistance: 0.06, ior: 1.5, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.3 }),
+    "silver-engraved": mat({ ...silver, roughness: 0.16, bumpMap: flatTex(ec, false), bumpScale: 1.6 }),
+    silver: mat({ ...silver, roughness: 0.2 }),
+    "silver-cap": mat({ ...silver, roughness: 0.34 }),
+  });
+}
+
+// ---------- Mango Skin: wave-cut champagne glass, saffron cap and label ----------
+function vilhelmMango(parent, model) {
+  const [wc, wx] = canvas(1024); wc.height = 256;
+  wx.fillStyle = "#666"; wx.fillRect(0, 0, 1024, 256); wx.lineCap = "round";
+  for (let k = -12; k < 80; k++) for (const [lw, a] of [[9, 0.12], [5, 0.2], [2, 0.35]]) {
+    wx.strokeStyle = `rgba(255,255,255,${a})`; wx.lineWidth = lw; wx.beginPath();
+    for (let y = 0; y <= 256; y += 8) wx.lineTo(k * 14 + y * 0.55 + Math.sin(y / 18 + k) * 5, y);
+    wx.stroke();
+  }
+  const [lc, lx] = canvas(512); lc.height = 190;
+  const gr = lx.createLinearGradient(0, 0, 512, 190); gr.addColorStop(0, "#f4bb47"); gr.addColorStop(0.55, "#eea52a"); gr.addColorStop(1, "#de8f19");
+  lx.fillStyle = gr; lx.fillRect(0, 0, 512, 190); lx.textAlign = "center"; lx.textBaseline = "middle";
+  letter(lx, "MANGO SKIN", 256, 74, labelFont(500, 46, 7), "#3d2a10");
+  letter(lx, "VILHELM PARFUMERIE", 256, 124, labelFont(400, 19, 4), "#3d2a10");
+  letter(lx, "NEW YORK", 256, 150, labelFont(400, 12, 3), "#3d2a10");
+  dress(parent, model, {
+    "wave-glass": mat({ color: "#ffffff", transmission: 1, thickness: 0.04, attenuationColor: "#f8eed2", attenuationDistance: 0.2, ior: 1.5, roughness: 0.05, clearcoat: 1, bumpMap: flatTex(wc, false), bumpScale: 1.2, envMapIntensity: 1.4 }),
+    silver: mat({ color: "#dadade", metalness: 1, roughness: 0.18 }),
+    saffron: mat({ color: "#f2a51c", roughness: 0.14, clearcoat: 1, clearcoatRoughness: 0.06, emissive: "#3a1d00" }),
+    label: mat({ map: flatTex(lc), roughness: 0.5 }),
+  });
+}
+
+// ---------- Bal d'Afrique: clear glass with a pale liquid tint, paper label, black dome ----------
+function byredoBal(parent, model) {
+  const [lc, lx] = canvas(512); lc.height = 408;
+  lx.fillStyle = "#f8f8f5"; lx.fillRect(0, 0, 512, 408); lx.textAlign = "center"; lx.textBaseline = "middle";
+  letter(lx, "BYREDO", 256, 74, labelFont(400, 30, 7), "#111");
+  letter(lx, "BAL D’AFRIQUE", 256, 196, labelFont(400, 40, 5), "#111");
+  letter(lx, "EAU DE PARFUM", 256, 350, labelFont(400, 16, 4), "#111");
+  dress(parent, model, {
+    "clear-glass": mat({ color: "#ffffff", transmission: 1, thickness: 0.06, attenuationColor: "#efe3ae", attenuationDistance: 0.12, ior: 1.5, roughness: 0.02, clearcoat: 1, envMapIntensity: 1.4 }),
+    "black-cap": mat({ color: "#060606", roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.03 }),
+    paper: mat({ map: flatTex(lc), roughness: 0.6 }),
+  });
 }
 
 // ---------- contact: a black desk phone beside the tray, coiled cord spilling onto the marble ----------
