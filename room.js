@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 const host = document.getElementById("room");
 const section = host.closest("section");
@@ -204,9 +205,12 @@ const recessM = std({ color: "#2a2927", roughness: 0.95 });
 const css = getComputedStyle(document.documentElement), cv = (n) => css.getPropertyValue(n).trim();
 const UI = cv("--ui"), US = cv("--ui-stretch") || "normal", DFONT = (px) => `${cv("--display-style")} ${cv("--display-weight")} ${cv("--display-stretch") || "normal"} ${px}px ${cv("--display")}`;
 const loadImg = (n) => new Promise((res) => { const i = new Image(); i.onload = () => res([n, i]); i.onerror = () => res([n, null]); i.src = `assets/${n}.jpg`; });
-const [, IMG] = await Promise.all([
-  Promise.race([Promise.all([`${DFONT(50)}`, `400 ${US} 16px ${UI}`, `500 ${US} 16px ${UI}`].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 1500))]),
+// Blender-built models (see models/*.py); the room falls back to simple shapes if one fails to load
+const gltf = new GLTFLoader(), loadModel = (n) => gltf.loadAsync(`assets/models/${n}.glb`).then((m) => [n, m.scene], () => [n, null]);
+const [, IMG, MODELS] = await Promise.all([
+  Promise.race([Promise.all([`${DFONT(50)}`, `400 ${US} 16px ${UI}`, `500 ${US} 16px ${UI}`, `400 60px "Bodoni Moda"`].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 1500))]),
   Promise.all(["aphex", "ear", "charli", "anarchy", "tbp1", "tbp2", "tbp3", "exnihilo-body", "exnihilo-cap", "dvn-body", "dvn-cap", "vilhelm-body", "byredo-body"].map(loadImg)).then(Object.fromEntries),
+  Promise.all(["outcast-blue"].map(loadModel)).then(Object.fromEntries),
 ]);
 function photo(n) {
   let src = IMG[n];
@@ -655,14 +659,15 @@ const POSTERS = [
   const clear = mat({ color: "#f6f6f2", roughness: 0.04, clearcoat: 1, transparent: true, opacity: 0.55 });
 
   // Ex Nihilo, Outcast Blue Extrait: tall midnight-blue slab, gold framed label, faceted gold cap
-  { const b = bottle(-0.2, -0.04, 0.5), h = 0.118;
+  { const b = bottle(-0.215, 0.07, 0.5), h = 0.118;
+    if (MODELS["outcast-blue"]) outcastBlue(b, MODELS["outcast-blue"]); else {
     body(b, 0.07, h, 0.042, face("exnihilo-body"), mat({ color: "#0f1533", roughness: 0.08, clearcoat: 1 }));
     mesh(new THREE.CylinderGeometry(0.019, 0.019, 0.008, 32), gold, b).position.y = h + 0.004;
     const capM = face("exnihilo-cap", { metalness: 0.85, roughness: 0.3 });
     body(b, 0.041, 0.043, 0.032, capM, capM, h + 0.008);
-    mesh(new THREE.BoxGeometry(0.041, 0.002, 0.032), gold, b).position.y = h + 0.052; }
+    mesh(new THREE.BoxGeometry(0.041, 0.002, 0.032), gold, b).position.y = h + 0.052; } }
   // Dries Van Noten, Soie Malaquais: oxblood glass over a blue-and-white porcelain base, silver cap
-  { const b = bottle(-0.065, 0.075, 0.5), h = 0.112, f = face("dvn-body");
+  { const b = bottle(-0.075, -0.065, 0.5), h = 0.112, f = face("dvn-body");
     body(b, 0.058, h, 0.04, f, f);
     const capM = face("dvn-cap", { metalness: 0.8, roughness: 0.28 });
     body(b, 0.03, 0.036, 0.03, capM, capM, h); }
@@ -679,6 +684,39 @@ const POSTERS = [
     const dome = mesh(new THREE.SphereGeometry(0.021, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), black, b); dome.position.y = h + 0.026; dome.scale.y = 1.05; }
   spot("fragrances", "Fragrances", g, { pos: [0.95, 1.22, 0.72], target: [0.28, 0.84, -0.36] }, [0.3, 1.12, -0.35]);
   candles(0.78, 0.765, -0.6, 3, 0.06, 0.05, 0.12, 0.026);
+}
+
+// ---------- Outcast Blue: Blender model, dressed here with navy glass, polished and engraved gold, and a printed label ----------
+function outcastBlue(parent, model) {
+  const goldC = "#dcc08a";
+  // label: gold double frame and Didone lettering, as an alpha mask
+  const [lc, lx] = canvas(512); lc.height = 683;
+  lx.fillStyle = "#000"; lx.fillRect(0, 0, 512, 683); lx.fillStyle = lx.strokeStyle = "#fff"; lx.textAlign = "center"; lx.textBaseline = "middle";
+  const frame = (x, y, w, h, a, b) => { lx.lineWidth = a; lx.strokeRect(x, y, w, h); lx.lineWidth = b; lx.strokeRect(x + 14, y + 14, w - 28, h - 28); };
+  frame(8, 8, 496, 667, 7, 4);
+  frame(66, 100, 380, 112, 5, 3);
+  const txt = (t, y, px, sp) => { lx.font = `400 ${px}px "Bodoni Moda", serif`; lx.letterSpacing = `${sp}px`; lx.lineWidth = px / 22; lx.fillText(t, 256 + sp / 2, y); lx.strokeText(t, 256 + sp / 2, y); };
+  txt("EX NIHILO", 157, 56, 3); txt("PARIS", 268, 24, 6); txt("OUTCAST", 400, 54, 3); txt("BLUE", 468, 54, 3); txt("EXTRAIT DE PARFUM", 548, 20, 4);
+  const labelA = new THREE.CanvasTexture(lc); labelA.anisotropy = maxAniso; labelA.flipY = false;
+  // engraved chevrons round the cap, as a bump map; the bottom fifth stays plain
+  const [bc, bx] = canvas(1024); bc.height = 256;
+  bx.fillStyle = "#fff"; bx.fillRect(0, 0, 1024, 256); bx.strokeStyle = "#000"; bx.lineWidth = 5; bx.lineJoin = "miter";
+  const rows = 4, top = 0, bot = 256 * 0.78, rh = (bot - top) / rows, per = 1024 / 26;
+  for (let r = 0; r < rows; r++) {
+    const y0 = 256 - (top + r * rh), y1 = y0 - rh;
+    bx.beginPath(); for (let x = 0; x <= 1024 + per; x += per) { bx.lineTo(x, y0); bx.lineTo(x + per / 2, y1); } bx.stroke();
+    bx.beginPath(); bx.moveTo(0, y1); bx.lineTo(1024, y1); bx.stroke();
+  }
+  const capBump = new THREE.CanvasTexture(bc); capBump.anisotropy = maxAniso; capBump.wrapS = THREE.RepeatWrapping;
+  const M = {
+    glass: mat({ color: "#33449e", transmission: 1, thickness: 0.035, attenuationColor: "#141f6e", attenuationDistance: 0.03, ior: 1.52, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.3 }),
+    gold: mat({ color: goldC, metalness: 1, roughness: 0.14, envMapIntensity: 1.4 }),
+    "gold-cap": mat({ color: goldC, metalness: 1, roughness: 0.24, bumpMap: capBump, bumpScale: 2.2, envMapIntensity: 1.4 }),
+    label: mat({ color: "#e6cd96", metalness: 0.55, roughness: 0.3, emissive: "#4a3814", alphaMap: labelA, alphaTest: 0.4 }),
+  };
+  const m = model.clone();
+  m.traverse((o) => { if (!o.isMesh) return; o.material = M[o.material.name] || o.material; o.castShadow = o.material !== M.label; o.receiveShadow = true; });
+  parent.add(m);
 }
 
 // ---------- contact: a black desk phone beside the tray, coiled cord spilling onto the marble ----------
@@ -827,7 +865,7 @@ function changeTo(i) {
   leaving = playing; playing = i; swapAt = nowT;
   if (focused === "music") { panel.setAttribute("aria-live", "off"); panelBody.innerHTML = musicHTML(); setTimeout(() => panel.setAttribute("aria-live", "polite"), 50); }
 }
-window.room = { changeTo, albums: ALBUMS, get camera() { return camera; } };
+window.room = { changeTo, albums: ALBUMS, get camera() { return camera; }, view: (pos, target) => setGoal({ pos, target }) };
 function updateDiscs(t, dt, k) {
   nowT = t;
   if (t - swapAt > 15) changeTo(playing + 1);
