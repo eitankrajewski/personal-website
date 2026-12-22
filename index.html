@@ -2,233 +2,351 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Eitan Krajewski</title>
+  <meta name="description" content="Eitan Krajewski: incoming Computer Science student at Carnegie Mellon. Robotics, iOS apps and machine learning." />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)" />
+  <meta property="og:title" content="Eitan Krajewski" />
+  <meta property="og:description" content="Incoming CS at Carnegie Mellon. Robotics, iOS apps and machine learning." />
+  <meta property="og:image" content="assets/room-preview.webp" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0b0c'/%3E%3Ctext x='50%25' y='54%25' fill='white' font-family='Helvetica,Arial' font-size='30' font-weight='600' text-anchor='middle' dominant-baseline='middle'%3Eek%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <script>{ const f = new URLSearchParams(location.search).get("font"); if (f) document.documentElement.dataset.font = f; }</script>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400;1,6..96,500&family=Instrument+Sans:wght@400;500;600&family=Italiana&family=Syne:wght@400;500;600&family=Gloock&family=Hanken+Grotesk:wght@400;500;600&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=14" />
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="preload" as="image" href="assets/aphex.jpg">
-  <link rel="preload" as="image" href="assets/ear.jpg">
-  <link rel="preload" as="image" href="assets/charli.jpg">
-  <link rel="preload" as="image" href="assets/anarchy.jpg">
-  <link rel="preload" as="image" href="assets/tbp1.jpg">
-  <link rel="preload" as="image" href="assets/tbp2.jpg">
-  <link rel="preload" as="image" href="assets/tbp3.jpg">
-  <link rel="preload" as="image" href="assets/exnihilo-body.jpg">
-  <link rel="preload" as="image" href="assets/exnihilo-cap.jpg">
-  <link rel="preload" as="image" href="assets/dvn-body.jpg">
-  <link rel="preload" as="image" href="assets/dvn-cap.jpg">
-  <link rel="preload" as="image" href="assets/vilhelm-body.jpg">
-  <link rel="preload" as="image" href="assets/byredo-body.jpg">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="site.css?v=1" />
 </head>
 <body>
-  <div class="ambient" aria-hidden="true"><i></i><i></i><i></i><b id="glow"></b></div>
+  <a class="skip" href="#main">Skip to content</a>
 
-  <nav class="sidebar" id="sidebar" aria-label="Main">
-    <span class="sb-bg" aria-hidden="true"><span class="sb-glare"></span></span>
-    <span class="sb-pill" id="pill" aria-hidden="true"></span>
+  <header class="top">
+    <a class="brand" href="#home" data-route="home">Eitan Krajewski</a>
+    <nav class="nav" id="nav" aria-label="Primary">
+      <span class="nav-ind" aria-hidden="true"></span>
+      <a href="#home" data-route="home">Home</a>
+      <a href="#work" data-route="work">Work</a>
+      <a href="#about" data-route="about">About</a>
+      <a href="#contact" data-route="contact">Contact</a>
+    </nav>
+    <a class="room-btn" href="room.html" data-prefetch-room>Enter my room <span aria-hidden="true">👀</span></a>
+  </header>
 
-    <a href="#" data-page="home" aria-label="Home">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
-      <span class="tip">Home</span>
-    </a>
-    <a href="#experience" data-page="experience" aria-label="Experience" aria-haspopup="true" aria-expanded="false" aria-controls="expMenu">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>
-    </a>
-    <a href="#projects" data-page="projects" aria-label="Projects">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg>
-      <span class="tip">Projects</span>
-    </a>
-    <a href="#contact" data-page="contact" aria-label="Contact">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
-      <span class="tip">Contact</span>
-    </a>
+  <main id="main" tabindex="-1">
 
-    <div class="cascade" id="expMenu" aria-label="Experience">
-      <a href="#experience-1"><b>Lab Intern</b><small>City of Coral Gables · 2024</small></a>
-      <a href="#experience-2"><b>Programming Captain</b><small>FIRST Robotics Team 5557 · 2022 – 26</small></a>
-    </div>
-  </nav>
-
-  <main class="page" id="page" tabindex="-1">
-    <section data-page="home" class="home">
-      <div class="room" id="room" aria-hidden="true"></div>
-      <div class="loader" id="loader" aria-hidden="true"><span>Eitan Krajewski</span><i></i></div>
-      <div class="room-label" id="roomLabel" aria-hidden="true"></div>
-
-      <div class="room-ui">
-        <h1>Eitan Krajewski</h1>
-        <div class="chips" role="group" aria-label="Sections">
-          <button type="button" data-spot="experience">Experience</button>
-          <button type="button" data-spot="projects">Projects</button>
-          <button type="button" data-spot="contact">Contact</button>
-          <a class="chip" href="assets/Eitan_Krajewski_Resume.pdf" target="_blank" rel="noopener">Resume ↗</a>
-        </div>
-        <div class="chips quiet" role="group" aria-label="In the room">
-          <button type="button" data-spot="wardrobe">Wardrobe</button>
-          <button type="button" data-spot="fragrances">Fragrances</button>
-          <button type="button" data-spot="shelf">Shelf</button>
-          <button type="button" data-spot="music">Now playing</button>
-        </div>
-      </div>
-
-      <aside class="panel" id="panel" aria-live="polite" hidden>
-        <button type="button" class="panel-close" id="panelClose" aria-label="Back to the room">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Room</span>
-        </button>
-        <div id="panelBody"></div>
-      </aside>
-
-      <template data-spot="wardrobe">
-        <h2>Wardrobe</h2>
-        <ul class="items">
-          <li><b>Leather biker jacket</b><small>Black leather · oxblood collar · silver zips</small></li>
-          <li><b>Striped mohair knit</b><small>Red and black</small></li>
-          <li><b>Wide-leg denim</b><small>Vintage wash</small></li>
-        </ul>
-      </template>
-      <template data-spot="fragrances">
-        <h2>Fragrances</h2>
-        <ul class="items">
-          <li><b>Outcast Blue Extrait</b><small>Ex Nihilo</small></li>
-          <li><b>Soie Malaquais</b><small>Dries Van Noten</small></li>
-          <li><b>Mango Skin</b><small>Vilhelm Parfumerie</small></li>
-          <li><b>Bal d'Afrique</b><small>Byredo</small></li>
-        </ul>
-      </template>
-      <template data-spot="shelf">
-        <h2>Shelf</h2>
-        <p class="kicker">Books</p>
-        <ul class="items">
-          <li><b>The Three-Body Problem</b><small>Cixin Liu</small></li>
-          <li><b>The Dark Forest</b><small>Cixin Liu</small></li>
-          <li><b>Death's End</b><small>Cixin Liu</small></li>
-        </ul>
-        <p class="kicker sub2">Records</p>
-        <ul class="items">
-          <li><b>Selected Ambient Works 85–92</b><small>Aphex Twin</small></li>
-          <li><b>The Most Dear and The Future</b><small>EAR</small></li>
-          <li><b>Music Fashion and Film</b><small>Charli XCX</small></li>
-          <li><b>Anarchy</b><small>Pretty Sick</small></li>
-        </ul>
-      </template>
-
-      <!-- the laptop's screen: positioned over the 3D display once the camera arrives; a plain full sheet on phones -->
-      <div class="screen" id="screen" role="dialog" aria-label="Experience, projects and contact" hidden>
-        <header class="scr-bar">
-          <button type="button" class="panel-close" id="screenClose" aria-label="Back to the room">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Room</span>
-          </button>
-          <div class="tabs" role="tablist" aria-label="Sections">
-            <span class="tab-pill" id="tabPill" aria-hidden="true"></span>
-            <button type="button" role="tab" id="tab-experience" data-tab="experience" aria-controls="pane-experience">Experience</button>
-            <button type="button" role="tab" id="tab-projects" data-tab="projects" aria-controls="pane-projects">Projects</button>
-            <button type="button" role="tab" id="tab-contact" data-tab="contact" aria-controls="pane-contact">Contact</button>
+    <!-- HOME -->
+    <section class="view" data-view="home" aria-label="Home">
+      <div class="bento">
+        <article class="card intro s7 tall">
+          <p class="status"><i aria-hidden="true"></i>Incoming CS · Carnegie Mellon '30</p>
+          <h1>Eitan Krajewski <span>builds software for health, cities and robots.</span></h1>
+          <hr />
+          <div class="prose">
+            <p>I'm starting a B.S. in Computer Science at Carnegie Mellon's School of Computer Science in fall 2026.</p>
+            <p>Before that, I led programming for FIRST Robotics Team 5557 for four seasons, built a semantic search over city law for Coral Gables, and shipped apps for heart patients and mosquito-borne disease tracking.</p>
+            <p>Right now I'm into machine learning, deep learning and mobile apps.</p>
           </div>
-          <a class="resume" href="assets/Eitan_Krajewski_Resume.pdf" target="_blank" rel="noopener">Resume ↗</a>
-        </header>
-        <div class="scr-body" id="scrBody">
-          <section class="pane" id="pane-experience" role="tabpanel" aria-labelledby="tab-experience" data-tab="experience">
-            <h2>Experience</h2>
-            <ol class="cards timeline">
-              <li class="card">
-                <header><h4>Lab Intern</h4><span class="when">May – Jun 2024</span></header>
-                <p class="org">City of Coral Gables · ArcGIS / Innovation and Technology Lab</p>
-                <ul>
-                  <li>Designed and built an ontology with 100+ classes, relationships and properties modeling city ordinances and resolutions in Stanford's Protégé.</li>
-                  <li>Created a knowledge base for the Innovation and Technology Lab to query municipal legal documents.</li>
-                  <li>Implemented semantic search across the ontology using built-in vector embeddings, streamlining data processing and navigation of city resources.</li>
-                </ul>
-                <div class="tags"><span>Protégé</span><span>Ontologies</span><span>Vector search</span></div>
-              </li>
-              <li class="card">
-                <header><h4>Programming Captain</h4><span class="when">Aug 2022 – May 2026</span></header>
-                <p class="org">FIRST Robotics Competition · Team 5557</p>
-                <ul>
-                  <li>Led programming for a 35+ member team across the 2023–2026 seasons, directing software for competition robots.</li>
-                  <li>Created 10+ autonomous routines across 5+ subsystems using PID control and odometry to optimize match performance.</li>
-                  <li>Regional Championship Finalist (2023, 2024, 2026); competed at the World Championships in Houston, Texas (2023, 2026).</li>
-                </ul>
-                <div class="tags"><span>PID control</span><span>Odometry</span><span>Autonomous</span></div>
-              </li>
-            </ol>
-            <h3 class="group">Education</h3>
-            <div class="card">
-              <header><h4>Carnegie Mellon University</h4><span class="when">Fall 2026 – May 2030</span></header>
-              <p class="org">School of Computer Science · B.S. in Computer Science</p>
-              <p class="body">Mathematical Foundations for Computer Scientists (15-151), Fundamentals of Programming (15-112), Matrices and Linear Transformations (21-241)</p>
-            </div>
-            <h3 class="group">Skills</h3>
-            <div class="tags big"><span>Java</span><span>Python</span><span>JavaScript</span><span>HTML/CSS</span><span>Swift (SwiftUI)</span><span>Git &amp; GitHub</span></div>
-            <p class="body muted">Interests: machine learning, deep learning, PyTorch, mobile and web app development</p>
-          </section>
+          <div class="actions">
+            <a class="btn solid" href="assets/Eitan_Krajewski_Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↗</span></a>
+            <button class="btn" type="button" data-copy="ekrajews@andrew.cmu.edu">Copy email</button>
+            <a class="btn" href="https://github.com/eitankrajewski" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
 
-          <section class="pane" id="pane-projects" role="tabpanel" aria-labelledby="tab-projects" data-tab="projects" hidden>
-            <h2>Projects</h2>
-            <ol class="cards">
-              <li class="card">
-                <header><h4>CardioSync</h4><span class="when">May – Aug 2025</span></header>
-                <p class="org">Founder, App Developer · iOS app</p>
-                <ul>
-                  <li>iOS app for people with heart conditions that authenticates with the WHOOP and Kardia APIs over OAuth and compiles 5+ health metrics: resting heart rate, heart rate variability, sleep, recovery and strain, plus ECG rhythm data.</li>
-                  <li>Users can flag personal symptom concerns and share device-backed health reports with a trusted medical professional for real-time monitoring.</li>
-                </ul>
-                <div class="tags"><span>iOS</span><span>OAuth</span><span>WHOOP API</span><span>Kardia API</span></div>
-              </li>
-              <li class="card">
-                <header><h4>BuzzKill</h4><span class="when">Oct 2024 – Aug 2025</span></header>
-                <p class="org">CTO, App Developer · Conrad, Diamond and Congressional App Challenges</p>
-                <ul>
-                  <li>AI-powered app for mosquito spawn detection and disease tracking, with Florida-wide mapping and real-time illness data.</li>
-                  <li>Identifies high-risk areas for proactive outbreak prevention and tracks changing transmission patterns; a recommendations page points users to tested products.</li>
-                  <li>Built in collaboration with an MIT PhD and the University of Miami Department of Infectious Diseases.</li>
-                </ul>
-                <div class="tags"><span>AI</span><span>Mapping</span><span>Public health</span></div>
-              </li>
-              <li class="card">
-                <header><h4>CareerCompass</h4><span class="when">Mar 2024</span></header>
-                <p class="org">Project Lead, Developer · CodeMania! II Hackathon winner</p>
-                <ul>
-                  <li>Career exploration website that matches students with higher-ed institutions and career paths using Azure AI and the ChatGPT API; designed and modeled Salesforce data with 8+ user properties.</li>
-                </ul>
-                <div class="tags"><span>Azure AI</span><span>ChatGPT API</span><span>Salesforce</span></div>
-              </li>
-            </ol>
-            <h3 class="group">Awards</h3>
-            <ul class="awards">
-              <li><b>CyberPatriot</b><span>1st in Florida, Open Gold League</span><small>2024–25</small></li>
-              <li><b>Conrad Challenge</b><span>Innovator Award, Energy &amp; Environment</span><small>2024–25</small></li>
-              <li><b>Congressional App Challenge</b><span>Top 3 Finalist, FL-27: MedAlert, BuzzKill</span><small>2023, 2024</small></li>
-              <li><b>UM &amp; Salesforce CodeMania! II</b><span>Sebastian Technology Award</span><small>2024</small></li>
-            </ul>
-          </section>
+        <a class="card room s5 tall" href="room.html" data-prefetch-room aria-label="Enter my room: a 3D room of the things I like">
+          <img src="assets/room-preview.webp" alt="" width="1180" height="740" loading="eager" decoding="async" />
+          <span class="room-copy">
+            <span class="eyebrow">Interactive · 3D</span>
+            <b>Enter my room <span aria-hidden="true">👀</span></b>
+            <small>My records, books, fragrances and wardrobe, in one room you can walk around.</small>
+          </span>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </a>
 
-          <section class="pane" id="pane-contact" role="tabpanel" aria-labelledby="tab-contact" data-tab="contact" hidden>
-            <h2>Contact</h2>
-            <ul class="contact">
-              <li><a href="mailto:ekrajews@andrew.cmu.edu"><small>Email</small><b>ekrajews@andrew.cmu.edu</b></a><button type="button" class="copy" data-copy="ekrajews@andrew.cmu.edu">Copy</button></li>
-              <li><a href="https://github.com/eitankrajewski" target="_blank" rel="noopener"><small>GitHub</small><b>github.com/eitankrajewski ↗</b></a></li>
-              <li><a href="assets/Eitan_Krajewski_Resume.pdf" target="_blank" rel="noopener"><small>Resume</small><b>Eitan_Krajewski_Resume.pdf ↗</b></a></li>
-            </ul>
-          </section>
-        </div>
+        <a class="card proj s4" href="#work/cardiosync">
+          <div class="viz ecg" aria-hidden="true">
+            <svg viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 70 H40 L48 62 L56 70 H70 L76 80 L86 18 L96 96 L104 70 H130 L142 58 L156 70 H200 H240 L248 62 L256 70 H270 L276 80 L286 18 L296 96 L304 70 H330 L342 58 L356 70 H400"/></svg>
+            <span class="bpm"><b>CardioSync</b> <span>HRV · RHR · ECG</span></span>
+          </div>
+          <div class="cap"><b>CardioSync</b><small>iOS app that brings WHOOP and Kardia data into one report for your doctor.</small></div>
+        </a>
+
+        <a class="card proj s4" href="#work/buzzkill">
+          <div class="viz map" aria-hidden="true">
+            <span class="fl"></span>
+            <i style="--x:70%;--y:62%"></i><i style="--x:78%;--y:80%;--d:.8s"></i><i style="--x:30%;--y:18%;--d:1.6s"></i><i style="--x:62%;--y:40%;--d:2.2s"></i>
+          </div>
+          <div class="cap"><b>BuzzKill</b><small>AI mosquito detection and disease tracking, mapped across Florida.</small></div>
+        </a>
+
+        <a class="card proj s4" href="#work/frc">
+          <div class="viz field" aria-hidden="true">
+            <svg viewBox="0 0 400 160">
+              <rect class="fld" x="8" y="8" width="384" height="144" rx="10"/>
+              <line class="mid" x1="200" y1="8" x2="200" y2="152"/>
+              <path class="route" id="route" d="M40 120 C 110 120, 110 40, 190 44 S 300 120, 360 50"/>
+              <g class="bot"><rect x="-11" y="-11" width="22" height="22" rx="4"/><path d="M4 -5 L10 0 L4 5"/>
+                <animateMotion dur="4.5s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;1" keyTimes="0;.8;1" calcMode="spline" keySplines=".45 0 .25 1;0 0 1 1"><mpath href="#route"/></animateMotion>
+              </g>
+            </svg>
+          </div>
+          <div class="cap"><b>FRC Team 5557</b><small>Programming captain for four seasons. 10+ autonomous routines, two trips to Worlds.</small></div>
+        </a>
+
+        <article class="card now s4" id="nowCard" aria-label="Listening">
+          <div class="now-top">
+            <span class="eyebrow">On rotation</span>
+            <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          </div>
+          <div class="now-body">
+            <img class="cover" id="nowCover" src="assets/aphex.jpg" alt="" width="512" height="512" />
+            <div class="now-meta"><b id="nowTitle">Selected Ambient Works 85–92</b><small id="nowArtist">Aphex Twin</small></div>
+          </div>
+          <div class="now-bar"><span id="nowProg"></span></div>
+          <div class="now-ctrl">
+            <button type="button" id="nowPrev" aria-label="Previous album"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5l-9 7 9 7z"/></svg></button>
+            <button type="button" id="nowPlay" aria-label="Pause"><svg viewBox="0 0 24 24" class="i-pause"><path d="M8 5v14M16 5v14"/></svg><svg viewBox="0 0 24 24" class="i-play"><path d="M7 5l12 7-12 7z"/></svg></button>
+            <button type="button" id="nowNext" aria-label="Next album"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l9 7-9 7z"/></svg></button>
+          </div>
+        </article>
+
+        <article class="card list s4">
+          <span class="eyebrow">Experience</span>
+          <ul class="rows">
+            <li><a href="#work/frc"><b>Programming Captain</b><small>FIRST Robotics · Team 5557</small><time>2022 – 26</time></a></li>
+            <li><a href="#work/coralgables"><b>Lab Intern</b><small>City of Coral Gables</small><time>2024</time></a></li>
+            <li><a href="#work/cmu"><b>B.S. Computer Science</b><small>Carnegie Mellon</small><time>2026 – 30</time></a></li>
+          </ul>
+          <a class="more" href="#work">All work <span aria-hidden="true">→</span></a>
+        </article>
+
+        <article class="card say s4">
+          <span class="eyebrow">Say hi</span>
+          <p class="big">Open to internships, research and good ideas.</p>
+          <div class="mail">
+            <span>ekrajews@andrew.cmu.edu</span>
+            <button type="button" class="icon-btn" data-copy="ekrajews@andrew.cmu.edu" aria-label="Copy email"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
+          </div>
+          <a class="more" href="#contact">Send a message <span aria-hidden="true">→</span></a>
+        </article>
       </div>
     </section>
 
+    <!-- WORK -->
+    <section class="view" data-view="work" aria-label="Work" hidden>
+      <div class="page-head">
+        <h1>Work</h1>
+        <div class="seg" role="group" aria-label="Filter">
+          <span class="seg-ind" aria-hidden="true"></span>
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="exp" aria-pressed="false">Experience</button>
+          <button type="button" data-filter="proj" aria-pressed="false">Projects</button>
+          <button type="button" data-filter="award" aria-pressed="false">Awards</button>
+        </div>
+      </div>
 
+      <div class="entries">
+        <details class="entry" id="frc" data-kind="exp">
+          <summary>
+            <time>Aug 2022 – May 2026</time>
+            <span class="t"><b>Programming Captain</b><small>FIRST Robotics Competition · Team 5557</small></span>
+            <span class="kind">Experience</span><i class="chev" aria-hidden="true"></i>
+          </summary>
+          <div class="more-body">
+            <ul>
+              <li>Led programming for a 35+ member team across the 2023–2026 seasons, directing software for competition robots.</li>
+              <li>Created 10+ autonomous routines across 5+ subsystems using PID control and odometry to optimize match performance.</li>
+              <li>Regional Championship Finalist (2023, 2024, 2026); competed at the World Championships in Houston, Texas (2023, 2026).</li>
+            </ul>
+            <div class="tags"><span>PID control</span><span>Odometry</span><span>Autonomous</span></div>
+          </div>
+        </details>
+
+        <details class="entry" id="coralgables" data-kind="exp">
+          <summary>
+            <time>May – Jun 2024</time>
+            <span class="t"><b>Lab Intern</b><small>City of Coral Gables · ArcGIS / Innovation and Technology Lab</small></span>
+            <span class="kind">Experience</span><i class="chev" aria-hidden="true"></i>
+          </summary>
+          <div class="more-body">
+            <ul>
+              <li>Designed and built an ontology with 100+ classes, relationships and properties modeling city ordinances and resolutions in Stanford's Protégé.</li>
+              <li>Created a knowledge base for the Innovation and Technology Lab to query municipal legal documents.</li>
+              <li>Implemented semantic search across the ontology using built-in vector embeddings, streamlining data processing and navigation of city resources.</li>
+            </ul>
+            <div class="tags"><span>Protégé</span><span>Ontologies</span><span>Vector search</span></div>
+          </div>
+        </details>
+
+        <details class="entry" id="cardiosync" data-kind="proj">
+          <summary>
+            <time>May – Aug 2025</time>
+            <span class="t"><b>CardioSync</b><small>Founder, App Developer · iOS app</small></span>
+            <span class="kind">Project</span><i class="chev" aria-hidden="true"></i>
+          </summary>
+          <div class="more-body">
+            <ul>
+              <li>iOS app for people with heart conditions that authenticates with the WHOOP and Kardia APIs over OAuth and compiles 5+ health metrics: resting heart rate, heart rate variability, sleep, recovery and strain, plus ECG rhythm data.</li>
+              <li>Users can flag personal symptom concerns and share device-backed health reports with a trusted medical professional for real-time monitoring.</li>
+            </ul>
+            <div class="tags"><span>iOS</span><span>OAuth</span><span>WHOOP API</span><span>Kardia API</span></div>
+          </div>
+        </details>
+
+        <details class="entry" id="buzzkill" data-kind="proj">
+          <summary>
+            <time>Oct 2024 – Aug 2025</time>
+            <span class="t"><b>BuzzKill</b><small>CTO, App Developer · Conrad, Diamond and Congressional App Challenges</small></span>
+            <span class="kind">Project</span><i class="chev" aria-hidden="true"></i>
+          </summary>
+          <div class="more-body">
+            <ul>
+              <li>AI-powered app for mosquito spawn detection and disease tracking, with Florida-wide mapping and real-time illness data.</li>
+              <li>Identifies high-risk areas for proactive outbreak prevention and tracks changing transmission patterns; a recommendations page points users to tested products.</li>
+              <li>Built in collaboration with an MIT PhD and the University of Miami Department of Infectious Diseases.</li>
+            </ul>
+            <div class="tags"><span>AI</span><span>Mapping</span><span>Public health</span></div>
+          </div>
+        </details>
+
+        <details class="entry" id="careercompass" data-kind="proj">
+          <summary>
+            <time>Mar 2024</time>
+            <span class="t"><b>CareerCompass</b><small>Project Lead, Developer · CodeMania! II Hackathon winner</small></span>
+            <span class="kind">Project</span><i class="chev" aria-hidden="true"></i>
+          </summary>
+          <div class="more-body">
+            <ul>
+              <li>Career exploration website that matches students with higher-ed institutions and career paths using Azure AI and the ChatGPT API.</li>
+              <li>Designed and modeled Salesforce data with 8+ user properties.</li>
+            </ul>
+            <div class="tags"><span>Azure AI</span><span>ChatGPT API</span><span>Salesforce</span></div>
+          </div>
+        </details>
+
+        <div class="entry flat" data-kind="award">
+          <time>2024 – 25</time>
+          <span class="t"><b>CyberPatriot</b><small>1st in Florida, Open Gold League</small></span>
+          <span class="kind">Award</span>
+        </div>
+        <div class="entry flat" data-kind="award">
+          <time>2024 – 25</time>
+          <span class="t"><b>Conrad Challenge</b><small>Innovator Award, Energy &amp; Environment</small></span>
+          <span class="kind">Award</span>
+        </div>
+        <div class="entry flat" data-kind="award">
+          <time>2023, 2024</time>
+          <span class="t"><b>Congressional App Challenge</b><small>Top 3 Finalist, FL-27: MedAlert, BuzzKill</small></span>
+          <span class="kind">Award</span>
+        </div>
+        <div class="entry flat" data-kind="award">
+          <time>2024</time>
+          <span class="t"><b>UM &amp; Salesforce CodeMania! II</b><small>Sebastian Technology Award</small></span>
+          <span class="kind">Award</span>
+        </div>
+      </div>
+
+      <div class="bento after">
+        <article class="card s6" id="cmu">
+          <span class="eyebrow">Education</span>
+          <h3>Carnegie Mellon University</h3>
+          <p class="sub">School of Computer Science · B.S. in Computer Science · Fall 2026 – May 2030</p>
+          <p class="muted">Mathematical Foundations for Computer Scientists (15-151), Fundamentals of Programming (15-112), Matrices and Linear Transformations (21-241)</p>
+        </article>
+        <article class="card s6">
+          <span class="eyebrow">Skills</span>
+          <div class="tags big"><span>Java</span><span>Python</span><span>JavaScript</span><span>HTML/CSS</span><span>Swift (SwiftUI)</span><span>Git &amp; GitHub</span></div>
+          <p class="muted">Interests: machine learning, deep learning, PyTorch, mobile and web app development</p>
+        </article>
+        <a class="card cv s12" href="assets/Eitan_Krajewski_Resume.pdf" target="_blank" rel="noopener">
+          <span><span class="eyebrow">Resume</span><b>Eitan_Krajewski_Resume.pdf</b></span>
+          <span class="btn solid">Open PDF <span aria-hidden="true">↗</span></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="view" data-view="about" aria-label="About" hidden>
+      <div class="bento">
+        <article class="card s7 about">
+          <h1>About</h1>
+          <hr />
+          <h4>Now</h4>
+          <p>Starting Computer Science at Carnegie Mellon's School of Computer Science in fall 2026.</p>
+          <h4>Before</h4>
+          <p>Four seasons as programming captain of FIRST Robotics Team 5557, writing autonomous routines and competing at the World Championships in Houston in 2023 and 2026. A summer at the City of Coral Gables building an ontology and semantic search over city ordinances. A handful of apps and hackathon projects, from heart monitoring to mosquito tracking.</p>
+          <h4>Into</h4>
+          <p>Machine learning, deep learning, PyTorch, and mobile and web apps. Outside of code: music, sci-fi, fragrance and clothes. They're all in <a href="room.html" data-prefetch-room>my room</a>.</p>
+        </article>
+
+        <article class="card s5 shelf">
+          <span class="eyebrow">Reading</span>
+          <div class="books">
+            <img src="assets/tbp1.jpg" alt="The Three-Body Problem" width="339" height="512" loading="lazy" />
+            <img src="assets/tbp2.jpg" alt="The Dark Forest" width="339" height="512" loading="lazy" />
+            <img src="assets/tbp3.jpg" alt="Death's End" width="338" height="512" loading="lazy" />
+          </div>
+          <p class="cap-line"><b>Remembrance of Earth's Past</b><small>Cixin Liu</small></p>
+        </article>
+
+        <article class="card s7 records">
+          <span class="eyebrow">Records</span>
+          <ul class="covers" id="covers"></ul>
+        </article>
+
+        <article class="card s5 scents">
+          <span class="eyebrow">Wearing</span>
+          <ul class="rows plain">
+            <li><i style="--c:#1d2f6b"></i><b>Outcast Blue Extrait</b><small>Ex Nihilo</small></li>
+            <li><i style="--c:#7a1622"></i><b>Soie Malaquais</b><small>Dries Van Noten</small></li>
+            <li><i style="--c:#e3a72f"></i><b>Mango Skin</b><small>Vilhelm Parfumerie</small></li>
+            <li><i style="--c:#e9e6df"></i><b>Bal d'Afrique</b><small>Byredo</small></li>
+          </ul>
+        </article>
+
+        <a class="card room s12 short" href="room.html" data-prefetch-room aria-label="Enter my room">
+          <img src="assets/room-preview.webp" alt="" width="1180" height="740" loading="lazy" decoding="async" />
+          <span class="room-copy"><b>Enter my room <span aria-hidden="true">👀</span></b><small>See all of it in 3D.</small></span>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="view" data-view="contact" aria-label="Contact" hidden>
+      <div class="bento narrow">
+        <article class="card chat s12" aria-label="Message Eitan">
+          <div class="thread" id="thread" aria-live="polite"></div>
+          <form class="composer" id="composer" autocomplete="on">
+            <label class="sr" for="chatInput" id="chatLabel">Your name</label>
+            <input id="chatInput" name="name" type="text" placeholder="Your name" autocomplete="name" enterkeyhint="send" />
+            <button type="submit" aria-label="Send" class="send"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+          </form>
+        </article>
+
+        <article class="card s6 c-card">
+          <div class="c-head"><span><b>Email</b><small>ekrajews@andrew.cmu.edu</small></span><span class="app mail-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg></span></div>
+          <div class="c-actions">
+            <a class="btn" href="mailto:ekrajews@andrew.cmu.edu">Email me <span aria-hidden="true">↗</span></a>
+            <button class="btn" type="button" data-copy="ekrajews@andrew.cmu.edu">Copy</button>
+          </div>
+        </article>
+        <article class="card s6 c-card">
+          <div class="c-head"><span><b>GitHub</b><small>@eitankrajewski</small></span><span class="app gh-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg></span></div>
+          <div class="c-actions">
+            <a class="btn" href="https://github.com/eitankrajewski" target="_blank" rel="noopener">View profile <span aria-hidden="true">↗</span></a>
+            <a class="btn" href="assets/Eitan_Krajewski_Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+      </div>
+    </section>
   </main>
 
-  <script type="importmap">
-    { "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-    } }
-  </script>
-  <script src="nav.js?v=9"></script>
-  <script type="module" src="room.js?v=31"></script>
+  <footer class="foot">
+    <span>© 2026 Eitan Krajewski</span>
+    <span><a href="mailto:ekrajews@andrew.cmu.edu">Email</a><a href="https://github.com/eitankrajewski" target="_blank" rel="noopener">GitHub</a><a href="assets/Eitan_Krajewski_Resume.pdf" target="_blank" rel="noopener">Resume</a></span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="site.js?v=1" defer></script>
 </body>
 </html>

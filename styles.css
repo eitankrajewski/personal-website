@@ -339,3 +339,9 @@ html[data-font="bricolage"] .room-ui h1, html[data-font="bricolage"] .panel h2 {
   .scr-bar { grid-template-columns: auto 1fr; }
   .scr-bar .tabs { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
 }
+
+/* link from the room back to the main site */
+.site-back { position: fixed; top: 18px; right: 18px; z-index: 60; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px 0 10px; border-radius: 999px; color: var(--ink); text-decoration: none; font-size: 13px; background: var(--glass); box-shadow: var(--rim), var(--drop); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); transition: transform .4s var(--ease); }
+.site-back:hover { transform: translateY(-1px); }
+.site-back:active { transform: scale(.97); }
+.site-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
