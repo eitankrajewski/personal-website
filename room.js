@@ -816,7 +816,7 @@ let lapScreen = null;
   for (let i = 0; i < 2; i++) {
     const Y = 260 + i * 170;
     sx.fillStyle = "rgba(255,255,255,.85)"; sx.beginPath(); sx.roundRect(90, Y, 844, 146, 22); sx.fill();
-    sx.fillStyle = "#111"; sx.font = `500 ${US} 28px ${UI}`; sx.fillText(["Lab Intern", "Programming Captain"][i], 124, Y + 50);
+    sx.fillStyle = "#111"; sx.font = `500 ${US} 28px ${UI}`; sx.fillText(["Lab Intern", "Programmer, Captain"][i], 124, Y + 50);
     sx.fillStyle = "#77777c"; sx.font = `400 ${US} 21px ${UI}`; sx.fillText(["City of Coral Gables", "FIRST Robotics Team 5557"][i], 124, Y + 86);
     sx.fillStyle = "rgba(0,0,0,.1)"; sx.fillRect(124, Y + 108, 620, 6); sx.fillRect(124, Y + 122, 480, 6);
   }
