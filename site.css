@@ -137,14 +137,6 @@ a.card:active { transform: scale(.985); transition-duration: .15s; }
 .prose { display: grid; gap: 14px; color: var(--ink-2); font-size: 16px; max-width: 54ch; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 28px; }
 
-.room { padding: 0; min-height: 320px; color: #fff; justify-content: flex-end; background: #d9d9dc; }
-.room img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform 1.2s var(--ease); }
-.room::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 35%, rgba(0, 0, 0, .62)); }
-.room:hover img { transform: scale(1.04); }
-.room-copy { display: grid; gap: 6px; padding: clamp(22px, 2.4vw, 30px); }
-.room-copy .eyebrow { color: rgba(255, 255, 255, .78); }
-.room-copy b { font-size: clamp(22px, 2.2vw, 28px); font-weight: 600; letter-spacing: -.03em; }
-.room-copy small { font-size: 14px; color: rgba(255, 255, 255, .82); max-width: 34ch; }
 .arrow {
   position: absolute; top: 18px; right: 18px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
   background: rgba(255, 255, 255, .22); border: 1px solid rgba(255, 255, 255, .4); color: #fff; font-size: 17px;
@@ -213,6 +205,18 @@ a.card:active { transform: scale(.985); transition-duration: .15s; }
 .rows a { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; padding: 12px 0; text-decoration: none; }
 .rows a small { grid-column: 1; color: var(--ink-2); font-size: 13px; }
 .rows a time { grid-column: 2; grid-row: 1 / span 2; align-self: center; font: 12px var(--mono); color: var(--ink-3); }
+.study .rows { margin-top: 10px; }
+.study-head { display: flex; align-items: center; gap: 14px; margin-top: 18px; padding-bottom: 6px; }
+.study-head b { display: block; font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
+.study-head small { display: block; margin-top: 2px; font-size: 13px; color: var(--ink-2); }
+.crest {
+  flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px;
+  font: 600 12px/1 var(--mono); letter-spacing: .04em; color: #fff;
+  background: linear-gradient(160deg, #c41230, #8c0c22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 -2px 6px rgba(0, 0, 0, .25), 0 8px 18px -8px rgba(140, 12, 34, .7);
+}
+.study-sub { margin-top: auto; padding-top: 18px; }
+.study .tags { margin-top: 10px; }
 .rows a:hover b { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2); }
 .say .big { margin-top: 14px; font-size: 20px; line-height: 1.25; font-weight: 600; letter-spacing: -.025em; }
 .mail { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; padding: 6px 6px 6px 14px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); font: 13px var(--mono); }
@@ -284,7 +288,6 @@ a.card:active { transform: scale(.985); transition-duration: .15s; }
 .rows.plain li { display: grid; grid-template-columns: 22px 1fr; column-gap: 12px; padding: 12px 0; }
 .rows.plain i { grid-row: span 2; align-self: center; width: 14px; height: 22px; border-radius: 4px 4px 5px 5px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12), inset 3px 0 6px rgba(255, 255, 255, .35); }
 .rows.plain small { color: var(--ink-2); font-size: 13px; }
-.room.short { min-height: 240px; }
 
 /* ---------- contact ---------- */
 .chat { padding: clamp(18px, 2.4vw, 26px); gap: 14px; }
@@ -342,7 +345,6 @@ a.card:active { transform: scale(.985); transition-duration: .15s; }
 /* ---------- responsive ---------- */
 @media (max-width: 960px) {
   .s4 { grid-column: span 6; } .s5, .s7 { grid-column: span 12; } .tall { grid-row: auto; }
-  .room.s5 { min-height: 300px; }
   .entry summary, .entry.flat { grid-template-columns: 1fr auto; gap: 4px 14px; }
   .entry time { grid-column: 1; grid-row: 1; }
   .entry .t { grid-column: 1; grid-row: 2; }
@@ -353,7 +355,7 @@ a.card:active { transform: scale(.985); transition-duration: .15s; }
 }
 @media (max-width: 640px) {
   body { font-size: 15px; }
-  .top { grid-template-columns: 1fr auto; padding: 14px 16px; }
+  .top, .top.stuck { position: relative; grid-template-columns: 1fr auto; padding: 14px 16px; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .room-btn { height: 36px; padding: 0 14px; font-size: 13px; }
   .nav {
     position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom)); top: auto;
