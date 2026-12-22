@@ -2,8 +2,8 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const ROUTES = ["home", "work", "about", "contact"];
-  const TITLES = { home: "Eitan Krajewski", work: "Work · Eitan Krajewski", about: "About · Eitan Krajewski", contact: "Contact · Eitan Krajewski" };
+  const ROUTES = ["home", "work", "about"];
+  const TITLES = { home: "Eitan Krajewski", work: "Work · Eitan Krajewski", about: "About · Eitan Krajewski" };
 
   /* ---------- sliding indicators ---------- */
   function slide(ind, el) {
@@ -47,7 +47,6 @@
         }, change ? 120 : 0));
       }
     } else if (change && !first) scrollTo({ top: 0, behavior: "instant" });
-    if (route === "contact" && change) chat.start();
   }
   addEventListener("hashchange", () => render(false));
   addEventListener("resize", () => {
@@ -150,70 +149,6 @@
 
   /* ---------- robot field: respect reduced motion ---------- */
   if (reduce) $$(".field svg").forEach((s) => s.pauseAnimations?.());
-
-  /* ---------- contact chat ---------- */
-  const EMAIL = "ekrajews@andrew.cmu.edu";
-  const thread = $("#thread"), form = $("#composer"), input = $("#chatInput"), label = $("#chatLabel");
-  const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const wait = (ms) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
-  const down = () => thread.scrollTo({ top: thread.scrollHeight, behavior: reduce ? "auto" : "smooth" });
-  let lastWho = null;
-  function bubble(html, me) {
-    if (!me && lastWho !== "e") thread.insertAdjacentHTML("beforeend", `<div class="who">Eitan</div>`);
-    const cont = !me && lastWho === "e";
-    thread.insertAdjacentHTML("beforeend", `<div class="msg ${me ? "me" : ""} ${cont ? "cont" : ""}">${me ? "" : '<span class="av" aria-hidden="true">ek</span>'}<div class="bubble">${html}</div></div>`);
-    lastWho = me ? "m" : "e"; down();
-  }
-  async function eitan(...lines) {
-    input.disabled = true;
-    for (const l of lines) {
-      thread.insertAdjacentHTML("beforeend", `<div class="msg typing ${lastWho === "e" ? "cont" : ""}"><span class="av" aria-hidden="true">ek</span><div class="bubble" aria-label="typing"><i></i><i></i><i></i></div></div>`);
-      down();
-      await wait(520 + Math.min(900, l.length * 12));
-      thread.querySelector(".typing")?.remove();
-      bubble(l, false);
-      await wait(160);
-    }
-    input.disabled = false;
-    if (matchMedia("(hover: hover)").matches) input.focus({ preventScroll: true });
-  }
-  const STEPS = [
-    { key: "name", label: "Your name", type: "text", ac: "name" },
-    { key: "msg", label: "Your message", type: "text", ac: "off" },
-  ];
-  const data = {};
-  let step = 0, started = false;
-  function ask(i) {
-    step = i; const s = STEPS[i];
-    input.value = ""; input.type = s.type; input.placeholder = s.label; input.autocomplete = s.ac; label.textContent = s.label;
-    sync();
-  }
-  const sync = () => { form.querySelector(".send").disabled = !input.value.trim(); };
-  input.addEventListener("input", sync);
-  const chat = {
-    async start() {
-      if (started) return; started = true;
-      ask(0); form.classList.remove("done");
-      await eitan("want to work together, or just want to say hi?", "send me a message right here 👋 what's your name?");
-    },
-  };
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const v = input.value.trim(); if (!v || input.disabled) return;
-    data[STEPS[step].key] = v; bubble(esc(v), true); input.value = ""; sync();
-    if (step === 0) {
-      ask(1);
-      await eitan(`nice to meet you, ${esc(v.split(" ")[0])} 🙌`, "what's on your mind?");
-    } else {
-      thread.insertAdjacentHTML("beforeend", `<span class="receipt">Delivered</span>`);
-      form.classList.add("done");
-      await eitan("got it. hit send and it opens in your email app, ready to go ✉️");
-      const href = `mailto:${EMAIL}?subject=${encodeURIComponent(`Hi from ${data.name}`)}&body=${encodeURIComponent(`${data.msg}\n\n${data.name}`)}`;
-      thread.insertAdjacentHTML("beforeend", `<div class="choice"><button type="button" class="btn" id="chatAgain">Start over</button><a class="btn solid" href="${href}">Send email <span aria-hidden="true">↗</span></a></div>`);
-      down();
-      $("#chatAgain").onclick = () => { thread.innerHTML = ""; lastWho = null; started = false; chat.start(); };
-    }
-  });
 
   document.documentElement.classList.add("no-anim");
   render(true);

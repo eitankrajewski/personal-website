@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="site.css?v=1" />
+  <link rel="stylesheet" href="site.css?v=2" />
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -26,7 +26,6 @@
       <a href="#home" data-route="home">Home</a>
       <a href="#work" data-route="work">Work</a>
       <a href="#about" data-route="about">About</a>
-      <a href="#contact" data-route="contact">Contact</a>
     </nav>
     <a class="room-btn" href="room.html" data-prefetch-room>Enter my room <span aria-hidden="true">👀</span></a>
   </header>
@@ -128,7 +127,7 @@
             <span>ekrajews@andrew.cmu.edu</span>
             <button type="button" class="icon-btn" data-copy="ekrajews@andrew.cmu.edu" aria-label="Copy email"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
           </div>
-          <a class="more" href="#contact">Send a message <span aria-hidden="true">→</span></a>
+          <a class="more" href="mailto:ekrajews@andrew.cmu.edu">Email me <span aria-hidden="true">↗</span></a>
         </article>
       </div>
     </section>
@@ -307,34 +306,6 @@
       </div>
     </section>
 
-    <!-- CONTACT -->
-    <section class="view" data-view="contact" aria-label="Contact" hidden>
-      <div class="bento narrow">
-        <article class="card chat s12" aria-label="Message Eitan">
-          <div class="thread" id="thread" aria-live="polite"></div>
-          <form class="composer" id="composer" autocomplete="on">
-            <label class="sr" for="chatInput" id="chatLabel">Your name</label>
-            <input id="chatInput" name="name" type="text" placeholder="Your name" autocomplete="name" enterkeyhint="send" />
-            <button type="submit" aria-label="Send" class="send"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
-          </form>
-        </article>
-
-        <article class="card s6 c-card">
-          <div class="c-head"><span><b>Email</b><small>ekrajews@andrew.cmu.edu</small></span><span class="app mail-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg></span></div>
-          <div class="c-actions">
-            <a class="btn" href="mailto:ekrajews@andrew.cmu.edu">Email me <span aria-hidden="true">↗</span></a>
-            <button class="btn" type="button" data-copy="ekrajews@andrew.cmu.edu">Copy</button>
-          </div>
-        </article>
-        <article class="card s6 c-card">
-          <div class="c-head"><span><b>GitHub</b><small>@eitankrajewski</small></span><span class="app gh-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg></span></div>
-          <div class="c-actions">
-            <a class="btn" href="https://github.com/eitankrajewski" target="_blank" rel="noopener">View profile <span aria-hidden="true">↗</span></a>
-            <a class="btn" href="assets/Eitan_Krajewski_Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↗</span></a>
-          </div>
-        </article>
-      </div>
-    </section>
   </main>
 
   <footer class="foot">
@@ -343,6 +314,6 @@
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="site.js?v=1" defer></script>
+  <script src="site.js?v=2" defer></script>
 </body>
 </html>
