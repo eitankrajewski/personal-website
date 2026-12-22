@@ -231,24 +231,13 @@ a.card:active { transform: scale(.985); transition-duration: .15s; }
 .now-meta.swap { opacity: 0; }
 .now-meta b { font-size: 21px; font-weight: 700; line-height: 1.12; letter-spacing: -.03em; text-wrap: balance; text-shadow: 0 1px 12px rgba(0, 0, 0, .2); }
 .now-meta small { font-size: 16px; font-weight: 400; color: rgba(255, 255, 255, .78); letter-spacing: -.01em; }
-.now-wave { position: relative; height: 40px; margin: 14px 0 0; cursor: pointer; touch-action: none; outline-offset: 4px; }
-.now-wave svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.now-wave path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 4; }
-.now-wave .done { stroke: rgba(255, 255, 255, .95); }
-.now-wave .rest { stroke: rgba(255, 255, 255, .26); }
-.knob { position: absolute; left: 0; top: 0; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .35), 0 0 0 4px rgba(255, 255, 255, .12); transition: scale .3s var(--spring); }
-.now-wave:hover .knob, .now-wave.drag .knob { scale: 1.25; }
-.now-time { display: flex; justify-content: space-between; margin-top: 2px; font: 400 12px/1 var(--sans); font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, .7); }
-.now-ctrl { display: grid; grid-template-columns: 1fr auto auto auto 1fr; align-items: center; gap: 8px; margin-top: auto; padding-top: 14px; }
+.now-ctrl { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; align-items: center; gap: 8px; margin-top: auto; padding-top: 14px; }
 .now-ctrl button { width: 46px; height: 46px; border-radius: 50%; border: 0; background: transparent; color: #fff; cursor: pointer; display: grid; place-items: center; transition: background .2s, transform .3s var(--spring); }
 .now-ctrl button:hover { background: rgba(255, 255, 255, .1); }
 .now-ctrl button:active { transform: scale(.88); }
 .now-ctrl svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .now-ctrl svg.fill { fill: currentColor; stroke: none; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .25)); }
 .now-ctrl .play svg { width: 30px; height: 30px; }
-.now-ctrl .shuf { justify-self: start; width: 38px; height: 38px; color: rgba(255, 255, 255, .45); }
-.now-ctrl .shuf[aria-pressed="true"] { color: #4ade80; }
-.now-ctrl .shuf svg { width: 20px; height: 20px; }
 #nowPlay .i-play { display: none; } .now.paused #nowPlay .i-play { display: block; } .now.paused #nowPlay .i-pause { display: none; }
 .icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .rows { list-style: none; margin: 14px 0 0; padding: 0; }
