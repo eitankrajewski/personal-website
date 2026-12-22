@@ -152,12 +152,12 @@ a.card:active { transform: scale(.985); transition-duration: .15s; }
 .card:hover .arrow { transform: rotate(45deg); }
 
 .proj { padding: 0; }
-.viz { position: relative; height: 170px; overflow: hidden; border-bottom: 1px solid var(--line); }
+.viz { position: relative; height: 170px; overflow: hidden; border-bottom: 1px solid var(--line); background: var(--card); }
 .cap { display: grid; gap: 4px; padding: 18px 22px 22px; }
 .cap b, .list b, .rows b { font-weight: 600; letter-spacing: -.015em; }
 .cap small { color: var(--ink-2); font-size: 14px; line-height: 1.45; }
 
-.ecg { background: linear-gradient(180deg, transparent, rgba(225, 29, 72, .06)); }
+.ecg { background: linear-gradient(180deg, transparent, rgba(225, 29, 72, .06)), var(--card); }
 .ecg svg { position: absolute; left: 0; top: 34px; width: 200%; height: 96px; animation: scroll 3.2s linear infinite; }
 .ecg path { fill: none; stroke: #e11d48; stroke-width: 2.2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .ecg::before, .ecg::after { content: ""; position: absolute; top: 0; bottom: 0; width: 60px; z-index: 1; }
